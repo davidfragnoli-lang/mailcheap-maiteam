@@ -47,7 +47,7 @@ export default function AuthenticationPage() {
 				<BlockCode title="Header" className="mt-4" code="Authorization: Bearer mc_…" />
 			</Section>
 
-			<Section title="Two levels" stagger={2}>
+			<Section title="Key levels" stagger={2}>
 				<div className="overflow-hidden rounded-xl shadow-border">
 					<table className="w-full text-left text-sm">
 						<thead>
@@ -79,11 +79,19 @@ export default function AuthenticationPage() {
 									without a key) or read billing. It reads contacts too, so keep it on a server.
 								</td>
 							</tr>
+							<tr>
+								<td className="py-3 pr-4 pl-4 font-medium whitespace-nowrap">Tagging only</td>
+								<td className="py-3 pr-4 text-muted-foreground">
+									Only tag_known_contact (<Code>POST {API_BASE_PATH}/contacts/tag-known</Code>), for your app to tell mailcheap what a
+									subscriber did there, like opening an account: it tags a contact a newsletter already has and can take them out of
+									sequences. It never adds a contact, reads a list or sends an email. Keep it on a server.
+								</td>
+							</tr>
 						</tbody>
 					</table>
 				</div>
 				<p className="mt-4">
-					A signups only or read only key calling anything else gets <Code>403 forbidden</Code>. Keys made before levels existed are signups only.
+					A signups only, read only or tagging only key calling anything else gets <Code>403 forbidden</Code>. Keys made before levels existed are signups only.
 					Revoked keys get <Code>401 unauthorized</Code>.
 				</p>
 			</Section>

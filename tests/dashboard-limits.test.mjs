@@ -102,6 +102,8 @@ test("the dashboard counts the hourly limits of what costs something each call",
 			"get_summary",
 			"preview_campaign_cleanup",
 			"tag_contacts",
+			// maiteam (PATCHES.md P20): the tagging only key's one action.
+			"tag_known_contact",
 			"untag_contacts",
 			"update_campaign_archive",
 			"update_contacts_status",
