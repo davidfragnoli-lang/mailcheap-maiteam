@@ -179,6 +179,7 @@ export default function PickerLook({ value, onChange, inherit, newsletterName = 
 						<ThemeSelect value={theme.layout} onValueChange={update("layout")} label="Layout">
 							<SelectItem value="plain">Text on the page</SelectItem>
 							<SelectItem value="card">A card on the page</SelectItem>
+							{theme.banner && <SelectItem value="banner">A card with its banner picture</SelectItem>}
 						</ThemeSelect>
 					</Field>
 					<Field label="Wordmark" hint="Set in type at the top of every email. Empty shows none.">

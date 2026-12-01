@@ -1,4 +1,4 @@
-import { FOOTER_TONES, HEX_COLOR_PATTERN, MAX_WORDMARK_LENGTH, THEME_FONTS, THEME_LAYOUTS, THEME_PRESETS, THEME_PRODUCTS } from "../lib/maiteam/email-look.js";
+import { FOOTER_TONES, HEX_COLOR_PATTERN, MAX_BANNER_ALT_LENGTH, MAX_BANNER_SRC_LENGTH, MAX_WORDMARK_LENGTH, THEME_FONTS, THEME_LAYOUTS, THEME_PRESETS, THEME_PRODUCTS } from "../lib/maiteam/email-look.js";
 
 const hexColor = { type: String, trim: true, lowercase: true, match: HEX_COLOR_PATTERN };
 const themeColors = { page: hexColor, card: hexColor, text: hexColor, accent: hexColor, muted: hexColor };
@@ -19,4 +19,10 @@ export const lookFields = {
 	footerTone: { type: String, enum: FOOTER_TONES },
 	light: themeColors,
 	dark: { enabled: { type: Boolean }, ...themeColors },
+	// P21: the banner layout's picture, one fixed address for every reader (lib/maiteam/email-look.js readBanner).
+	banner: {
+		src: { type: String, trim: true, maxlength: MAX_BANNER_SRC_LENGTH },
+		alt: { type: String, trim: true, maxlength: MAX_BANNER_ALT_LENGTH },
+		hold: hexColor,
+	},
 };
