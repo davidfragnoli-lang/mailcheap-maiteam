@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
-import { activate, as, callApi, catchRedirect, form, signIn, startTestApp } from "./helpers/app.mjs";
+import { activate, as, callApi, catchRedirect, confirmFromPage, form, signIn, startTestApp } from "./helpers/app.mjs";
 import { memoryReplayStore } from "./helpers/memory-replay-store.mjs";
-import { runWithRequest } from "./stubs/next-headers.mjs";
 import { flushAfter } from "./stubs/next-server.mjs";
 import { disableSignupProtection } from "./stubs/maiteam-signup-protection.mjs";
 import { published } from "./stubs/qstash.mjs";
@@ -76,7 +75,6 @@ describe("fortuna-es waitlist webhook", () => {
 		m = {
 			apiKeys: await import("../app/(app)/api-keys/actions.js"),
 			newsletters: await import("../app/(app)/newsletters/actions.js"),
-			confirm: await import("../app/confirm/actions.js"),
 			route: await import("../app/api/webhooks/waitlist/[product]/route.js"),
 			unsubscribeRoute: await import("../app/api/unsubscribe/route.js"),
 			replay: await import("../lib/maiteam/webhook-replay-store.js"),
@@ -178,7 +176,7 @@ describe("fortuna-es waitlist webhook", () => {
 		assert.equal(forged.outcome, "not-confirmed");
 
 		const token = m.confirmation.createConfirmToken({ contactId: contact._id, newsletterId: contact.newsletterId });
-		assert.deepEqual(await runWithRequest({}, async () => m.confirm.confirmSubscription(token)), { ok: true });
+		assert.deepEqual((await confirmFromPage(token)).body, { ok: true });
 		await flushAfter();
 		enrollment = await m.Enrollment.findById(enrollment._id).setOptions({ crossAccount: true }).lean();
 		assert.equal(enrollment.status, "active");
@@ -208,7 +206,7 @@ describe("fortuna-es waitlist webhook", () => {
 		const leaving = "se-va@fortuna-es.example.org";
 		await deliver(leaving);
 		const contact = await contactOf(leaving);
-		await runWithRequest({}, async () => m.confirm.confirmSubscription(m.confirmation.createConfirmToken({ contactId: contact._id, newsletterId: contact.newsletterId })));
+		await confirmFromPage(m.confirmation.createConfirmToken({ contactId: contact._id, newsletterId: contact.newsletterId }));
 		await flushAfter();
 		assert.equal((await runStepJobs())[0].outcome, "sent");
 		const token = m.unsubscribe.createUnsubscribeToken({ contactId: contact._id, newsletterId: contact.newsletterId });

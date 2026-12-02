@@ -2,11 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { activate, as, callApi, catchNotFound, catchRedirect, form, jsonRequest, signIn, startTestApp } from "./helpers/app.mjs";
+import { activate, as, callApi, catchNotFound, catchRedirect, confirmFromPage, form, jsonRequest, signIn, startTestApp } from "./helpers/app.mjs";
 import { flushAfter } from "./stubs/next-server.mjs";
 import { published } from "./stubs/qstash.mjs";
 import { sent as sesEmails, state as sesState } from "./stubs/ses.mjs";
-import { runWithRequest } from "./stubs/next-headers.mjs";
 
 // maiteam's welcome sequences (PATCHES.md P6) through upstream's real paths: add_contact, the confirmation click, the
 // QStash step job, upstream's batch and its email events. maiteam's send gates are off here, as for upstream's tests;
@@ -28,7 +27,6 @@ before(async () => {
 		sequencesPage: await import("../app/(app)/sequences/page.js"),
 		sequencePage: await import("../app/(app)/sequences/[id]/page.js"),
 		newSequencePage: await import("../app/(app)/sequences/new/page.js"),
-		confirm: await import("../app/confirm/actions.js"),
 		unsubscribeRoute: await import("../app/api/unsubscribe/route.js"),
 		stepRoute: await import("../app/api/jobs/sequence-step/route.js"),
 		store: await import("../lib/maiteam/sequence-store.js"),
@@ -147,7 +145,7 @@ describe("maiteam welcome sequences", () => {
 		assert.equal(forged.outcome, "not-confirmed");
 
 		const clickedAt = Date.now();
-		assert.deepEqual(await runWithRequest({}, async () => m.confirm.confirmSubscription(confirmLink(contact))), { ok: true });
+		assert.deepEqual((await confirmFromPage(confirmLink(contact))).body, { ok: true });
 		await flushAfter();
 		enrollment = await enrollmentOf(user, contact._id);
 		assert.equal(enrollment.status, "active");
@@ -353,7 +351,7 @@ describe("maiteam welcome sequences", () => {
 			{ $set: { requireConfirmation: false, welcome: { enabled: true, subject: "Welcome", markdown: "Thanks for joining." } } }
 		);
 		for (const email of [inSeries, plain]) {
-			assert.deepEqual(await runWithRequest({}, async () => m.confirm.confirmSubscription(confirmLink(await contactOf(user, email)))), { ok: true });
+			assert.deepEqual((await confirmFromPage(confirmLink(await contactOf(user, email)))).body, { ok: true });
 		}
 		await flushAfter();
 		const welcomes = await m.Message.find({ accountId: user.accountId, kind: "welcome" }).lean();
@@ -373,7 +371,7 @@ describe("maiteam welcome sequences", () => {
 		try {
 			assert.equal((await signUp(user, reader, { sequence: "off" })).status, 201);
 			const contact = await contactOf(user, reader);
-			assert.deepEqual(await runWithRequest({}, async () => m.confirm.confirmSubscription(confirmLink(contact))), { ok: true });
+			assert.deepEqual((await confirmFromPage(confirmLink(contact))).body, { ok: true });
 			const enrollment = await enrollmentOf(user, contact._id);
 			assert.equal(enrollment.status, "active");
 			assert.deepEqual(enrollment.steps.map(({ status }) => status), ["held", "held"]);

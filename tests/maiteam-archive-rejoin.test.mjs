@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { createUnsubscribeToken } from "../lib/unsubscribe.js";
-import { activate, addAuthor, anonymous, as, callApi, catchRedirect, form, jsonRequest, signIn, startTestApp } from "./helpers/app.mjs";
+import { activate, addAuthor, anonymous, as, callApi, catchRedirect, confirmFromPage, form, jsonRequest, signIn, startTestApp } from "./helpers/app.mjs";
 import { runWithRequest } from "./stubs/next-headers.mjs";
 import { flushAfter } from "./stubs/next-server.mjs";
 import { published } from "./stubs/qstash.mjs";
@@ -95,7 +95,6 @@ before(async () => {
 		contacts: await import("../app/(app)/contacts/actions.js"),
 		apiKeys: await import("../app/(app)/api-keys/actions.js"),
 		archive: await import("../app/archive/actions.js"),
-		confirm: await import("../app/confirm/actions.js"),
 		unsubscribeRoute: await import("../app/api/unsubscribe/route.js"),
 		sendBatchRoute: await import("../app/api/jobs/send-batch/route.js"),
 		Contact: (await import("../models/Contact.js")).default,
@@ -133,7 +132,7 @@ describe("the archive form and a contact who left", () => {
 		assert.equal(emailsTo("reader@example.org", before).length, 1);
 
 		const token = confirmTokenIn(mails[0]);
-		assert.deepEqual(await anonymous(() => m.confirm.confirmSubscription(token)), { ok: true });
+		assert.deepEqual((await confirmFromPage(token)).body, { ok: true });
 		await flushAfter();
 		const back = await findContact(user, "reader@example.org");
 		assert.equal(back.status, "active");
@@ -179,7 +178,7 @@ describe("the normal paths, unchanged", () => {
 		const result = await signUpOnArchive(confirming, "careful@example.org");
 		assert.deepEqual([result.ok, result.pending], [true, true]);
 		const [mail] = emailsTo("careful@example.org", before);
-		assert.deepEqual(await anonymous(() => m.confirm.confirmSubscription(confirmTokenIn(mail))), { ok: true });
+		assert.deepEqual((await confirmFromPage(confirmTokenIn(mail))).body, { ok: true });
 		const confirmed = await findContact(confirming, "careful@example.org");
 		assert.deepEqual([confirmed.status, confirmed.unsubscribedAt], ["active", undefined]);
 	});

@@ -418,7 +418,7 @@ describe("the contact page and its data", () => {
 		await signUp();
 		// maiteam (P17): the archive's form brings someone who left back pending; their click makes them active.
 		const confirmToken = m.confirmation.createConfirmToken({ contactId: contact._id, newsletterId: user.newsletterId });
-		assert.deepEqual(await visit("FR", () => m.confirm.confirmSubscription(confirmToken)), { ok: true });
+		assert.deepEqual((await confirmFromPage(confirmToken, { country: "FR" })).body, { ok: true });
 		await unsubscribeFrom(user, contact, { isPage: false });
 		assert.deepEqual(await as(user, () => m.contacts.setContactStatus(id, "active", true)), { ok: true });
 		assert.deepEqual(await as(user, () => m.contacts.setContactStatus(id, "dormant")), { ok: true });
