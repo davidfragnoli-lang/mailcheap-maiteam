@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { sendAlert } from "@/lib/alerts";
-import { isBotRequest } from "@/lib/bot-check";
+import { readBotCheck } from "@/lib/bot-check";
 import { isSendingEnabled } from "@/lib/config";
 import { getSignupProblem, upsertContact } from "@/lib/contacts";
 import { readCountry } from "@/lib/countries";
@@ -14,7 +14,8 @@ import { getInbox } from "@/lib/inbox-links";
 import { checkArchiveSignup, startArchiveSignup } from "@/lib/maiteam/signup-protection";
 import { findSignupNewsletterWithScale } from "@/lib/public-newsletters";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
-import { queueConfirmationEmail, queueWelcomeEmail } from "@/lib/sending";
+import { queueSignupEmail } from "@/lib/signup-holds";
+import { markFormSignup } from "@/lib/signups";
 import { normalizeEmail } from "@/lib/validation";
 
 const PER_IP = { name: "subscribe-ip", limit: 5, window: "10 m" };
@@ -38,7 +39,8 @@ export async function subscribe(_state, formData) {
 
 	// Before the rate limit, so a script doesn't use up the signups of the network it shares with readers.
 	// maiteam (P5): fail closed, then Turnstile, the fill stamp, the address checks and a per-visitor limit that fails closed.
-	if (await isBotRequest("signup", { failClosed: true })) return { error: "Couldn't sign you up. Try again in a minute." };
+	const bot = await readBotCheck("signup", { failClosed: true });
+	if (bot.isBot) return { error: "Couldn't sign you up. Try again in a minute." };
 	const requestHeaders = await headers();
 	const refusal = await checkArchiveSignup(formData, { clientIp: getClientIp(requestHeaders) });
 	if (refusal) return refusal;
@@ -71,7 +73,7 @@ export async function subscribe(_state, formData) {
 		);
 	}
 
-	const { contact, created } = await upsertContact({
+	const { contact: upserted, created } = await upsertContact({
 		newsletter,
 		email,
 		source: "website",
@@ -80,11 +82,11 @@ export async function subscribe(_state, formData) {
 		rejoin: "confirm",
 		country: readCountry(requestHeaders),
 	});
+	const contact = created ? await markFormSignup(newsletter, upserted) : upserted;
 	const isPending = contact.status === "pending";
 	if (isSendingEnabled() && (isPending || (created && contact.status === "active"))) {
-		const queue = isPending ? queueConfirmationEmail : queueWelcomeEmail;
 		after(() =>
-			queue({ newsletter, contact }).catch((error) =>
+			queueSignupEmail({ newsletter, contact, kind: isPending ? "confirmation" : "welcome", isVerified: bot.isVerified }).catch((error) =>
 				console.error(`[subscribe] Signup email for ${contact._id} failed:`, error.message)
 			)
 		);

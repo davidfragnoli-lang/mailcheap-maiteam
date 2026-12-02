@@ -65,7 +65,7 @@ describe("on a server", () => {
 		const described = Object.fromEntries(m.registry.ACTIONS.map(({ name, description }) => [name, description]));
 		assert.match(described.create_newsletter, /An account has up to 10, /);
 		assert.match(described.list_newsletters, /newsletters, 10 at most/);
-		assert.match(m.mcp.MCP_INSTRUCTIONS, /An account has up to 10, /);
+		assert.match(m.mcp.getMcpInstructions(), /An account has up to 10, /);
 	});
 
 	test("unset or invalid, the self-hosted server stops at upstream's 3", async () => {

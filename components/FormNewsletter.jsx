@@ -22,7 +22,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { CONFIRM_URL_PLACEHOLDER, KEEP_URL_PLACEHOLDER } from "@/lib/action-links";
 import { getNewsletterHost } from "@/lib/archive-hosts";
-import { CLEANUP_LIMITS, LAST_CHANCE_DAYS, getCleanupSettings } from "@/lib/cleanup";
+import { CLEANUP_LIMITS, LAST_CHANCE_DAYS, NEVER_ENGAGED, getCleanupSettings } from "@/lib/cleanup";
 import { CONFIRM_BUTTON_TEXT } from "@/lib/confirmation-content";
 import { formatNumber } from "@/lib/format";
 import { KEEP_BUTTON_TEXT } from "@/lib/last-chance-content";
@@ -40,7 +40,9 @@ import {
 } from "@/lib/newsletter-form";
 import { getSlugFormatProblem } from "@/lib/newsletter-settings";
 import { ADD_DOMAIN_PATH, DOMAINS_PATH, MAX_AUTHOR_BIO_LENGTH, MAX_DESCRIPTION_LENGTH } from "@/lib/newsletters";
-import { getSharedAddress } from "@/lib/sender-rules";
+import { MIN_READERS_SHOWN, READER_TEXT_DEFAULTS, READER_TEXT_LIMITS, READERS_TAG } from "@/lib/reader-texts";
+import { REVIEW_REPLY } from "@/lib/review-reply";
+import { DEFAULT_SHARED_LOCAL_PART, getSharedAddress } from "@/lib/sender-rules";
 import { slugify } from "@/lib/slug";
 import { describeTestRecipients } from "@/lib/test-email-rules";
 import { toast } from "@/lib/toast";
@@ -84,14 +86,13 @@ export default function FormNewsletter({
 	preselectDomain = null,
 	authors = null,
 }) {
+	const savedArgs = { newsletter, domains, sharedDomain, defaultPostalAddress, isCleanupAlwaysOn: isCloud };
 	const [draft, setDraft] = useState(() => {
-		const saved = getNewsletterDraft({ newsletter, domains, sharedDomain, defaultPostalAddress });
+		const saved = getNewsletterDraft(savedArgs);
 		return preselectDomain ? { ...saved, fromDomain: preselectDomain } : saved;
 	});
 	const draftKey = getDraftKey(draft, { newsletter, sharedDomain });
-	const [savedKey, setSavedKey] = useState(() =>
-		getDraftKey(getNewsletterDraft({ newsletter, domains, sharedDomain, defaultPostalAddress }), { newsletter, sharedDomain })
-	);
+	const [savedKey, setSavedKey] = useState(() => getDraftKey(getNewsletterDraft(savedArgs), { newsletter, sharedDomain }));
 	const [savedAt, setSavedAt] = useState(null);
 	// The image inputs keep their own URL: a discard starts them over.
 	const [discardCount, setDiscardCount] = useState(0);
@@ -124,7 +125,7 @@ export default function FormNewsletter({
 	}
 
 	function discard() {
-		const saved = getNewsletterDraft({ newsletter, domains, sharedDomain, defaultPostalAddress });
+		const saved = getNewsletterDraft(savedArgs);
 		setDraft(saved);
 		setSavedKey(getDraftKey(saved, { newsletter, sharedDomain }));
 		setSavedAt(null);
@@ -229,6 +230,7 @@ function SectionGeneral({ draft, setDraft, set, newsletter, sharedDomain, appUrl
 								savedSlug,
 								archiveHost: newsletter.archiveHost,
 								isShared,
+								sharedLocal: draft.sharedLocal,
 								sharedDomain,
 								appUrl,
 							})}
@@ -252,8 +254,8 @@ function SectionGeneral({ draft, setDraft, set, newsletter, sharedDomain, appUrl
 
 function SectionSender({ draft, set, update, newsletter, domains, sharedDomain, fromEmail, defaultPostalAddress, authors }) {
 	const postalAddressRef = useRef(null);
-	const { slug, fromName, fromLocal, fromDomain, postalAddress } = draft;
-	const sharedAddress = sharedDomain ? getSharedAddress(slug || "slug", sharedDomain) : null;
+	const { slug, fromName, fromLocal, fromDomain, sharedLocal, postalAddress } = draft;
+	const sharedAddress = sharedDomain ? getSharedAddress(slug || "slug", sharedDomain, sharedLocal) : null;
 	const isShared = Boolean(sharedDomain) && fromDomain === sharedDomain;
 	const isDomainUnverified = !isShared && domains.some(({ domain, verified }) => domain === fromDomain && !verified);
 	const fromHint = getFromHint({
@@ -277,13 +279,16 @@ function SectionSender({ draft, set, update, newsletter, domains, sharedDomain, 
 				<span className="flex flex-wrap items-center gap-2">
 					<span className="flex items-center gap-2">
 						<Input
-							value={isShared ? sharedAddress.split("@")[0] : fromLocal}
-							readOnly={isShared}
+							value={isShared ? sharedLocal : fromLocal}
 							required
 							aria-label="From email name"
-							placeholder="hi"
-							className={cn("w-32 font-mono", isShared && "text-muted-foreground")}
-							onChange={(event) => set("fromLocal", event.target.value.trim())}
+							placeholder={isShared ? DEFAULT_SHARED_LOCAL_PART : "hi"}
+							className="w-32 font-mono"
+							onChange={(event) => {
+								const value = event.target.value.trim();
+								if (isShared) set("sharedLocal", value.toLowerCase());
+								else set("fromLocal", value);
+							}}
 						/>
 						<span className="text-sm text-muted-foreground">@</span>
 					</span>
@@ -313,7 +318,7 @@ function SectionSender({ draft, set, update, newsletter, domains, sharedDomain, 
 				htmlFor={POSTAL_ADDRESS_ID}
 				hint={
 					defaultPostalAddress && postalAddress === defaultPostalAddress ? (
-						"mailcheap's address is used by default. Replace it with yours anytime."
+						"MailCheap's address is used by default. Replace it with yours anytime."
 					) : postalAddress.trim() ? (
 						"Shown in the footer of every email. Anti-spam laws require one."
 					) : (
@@ -327,7 +332,7 @@ function SectionSender({ draft, set, update, newsletter, domains, sharedDomain, 
 										onClick={() => set("postalAddress", defaultPostalAddress)}
 										className="font-medium text-foreground underline decoration-foreground/30 underline-offset-2 transition-colors duration-150 hover:decoration-foreground"
 									>
-										Use mailcheap&apos;s address
+										Use MailCheap&apos;s address
 									</button>
 								</>
 							)}
@@ -390,6 +395,7 @@ function SectionSignups({ draft, setDraft, set, newsletter, sender, previewNewsl
 				{isCloud && " Confirmation emails count toward your plan's monthly emails."}
 			</p>
 			{isWelcomeReplaced && <NoticeSection>Saving turns off the welcome email: new subscribers get this email instead.</NoticeSection>}
+			<NoticePlanFirst hasEmail={isConfirmationRequired} />
 			{isConfirmationRequired && review && <NoticeReview review={review} instead="new subscribers get the built-in confirmation email" />}
 			{isConfirmationRequired && (
 				<EditorEmail
@@ -461,6 +467,7 @@ function SectionWelcome({
 			{isConfirmationOn && isWelcomeEnabled && (
 				<NoticeSection>Saving turns off double opt-in: new subscribers join right away, without confirming their address.</NoticeSection>
 			)}
+			{isWelcomeEnabled && <NoticePlanFirst hasEmail />}
 			{welcomePause && isWelcomeEnabled && <NoticeWelcomePaused {...welcomePause} className="px-4 py-3" />}
 			{review && isWelcomeEnabled && <NoticeReview review={review} instead="new subscribers don't get it" />}
 			<EditorEmail
@@ -507,8 +514,8 @@ function SectionWelcome({
 	);
 }
 
-// Until it's edited, the built-in last-chance email follows the name.
-function SectionCleanup({ draft, setDraft, set, newsletter, sender, previewNewsletter, contactFields, discardCount, totals, review }) {
+// Until it's edited, the built-in last-chance email follows the name. Always on MailCheap Cloud: no switch there.
+function SectionCleanup({ draft, setDraft, set, newsletter, sender, previewNewsletter, contactFields, discardCount, isCloud, totals, review }) {
 	const { name, isCleanupEnabled, cleanup, lastChanceEdits } = draft;
 	const savedCleanup = getCleanupSettings(newsletter);
 	const [version, setVersion] = useState(0);
@@ -537,22 +544,25 @@ function SectionCleanup({ draft, setDraft, set, newsletter, sender, previewNewsl
 				title="Clean up at each send"
 				stagger={1}
 				action={
-					<Switch
-						name="cleanupEnabled"
-						checked={isCleanupEnabled}
-						onCheckedChange={(isChecked) => set("isCleanupEnabled", isChecked)}
-						aria-label="List cleanup"
-					/>
+					!isCloud && (
+						<Switch
+							name="cleanupEnabled"
+							checked={isCleanupEnabled}
+							onCheckedChange={(isChecked) => set("isCleanupEnabled", isChecked)}
+							aria-label="List cleanup"
+						/>
+					)
 				}
 			>
 				<p className="px-4 py-3 text-sm text-pretty text-muted-foreground">
 					Stops sending to contacts who stopped opening, unless they answer a last-chance email. Each time you send an
 					issue, contacts who ignored the last {cleanup.issues || savedCleanup.issues} issues and showed no sign of life
-					for {cleanup.days || savedCleanup.days} days get it instead. A click on its button keeps them. Anyone who
+					for {cleanup.days || savedCleanup.days} days get it instead, and so do contacts who never opened one after{" "}
+					{NEVER_ENGAGED.issues} issues over {NEVER_ENGAGED.days} days. A click on its button keeps them. Anyone who
 					doesn&apos;t answer by a send {LAST_CHANCE_DAYS} days later becomes dormant: not unsubscribed, not deleted, and
 					back if they sign up again.
 				</p>
-				<Field label="Ignored issues" hint="In a row, counting from the first issue mailcheap sent">
+				<Field label="Ignored issues" hint="In a row, counting from the first issue MailCheap sent">
 					<Input
 						name="cleanupIssues"
 						type="number"
@@ -616,7 +626,7 @@ function SectionStoppedDomains({ totals, stagger }) {
 	return (
 		<Section title="Stopped for their domain" stagger={stagger}>
 			<p className="px-4 py-3 text-sm text-pretty text-muted-foreground">
-				mailcheap checks your contacts&apos; domains in the background.
+				MailCheap checks your contacts&apos; domains in the background.
 				{totals.isSpamListOn && " Contacts on a known spam domain stop getting issues at once."} Contacts on one that
 				can&apos;t receive email stop after two checks a day apart, and get issues again once it can.{" "}
 				<LinkHelp article="list-cleanup" section="domains" />
@@ -758,6 +768,7 @@ function SectionWebsite({
 					/>
 				</Field>
 			</Section>
+			<SectionTexts draft={draft} setDraft={setDraft} newsletter={newsletter} stagger={4} />
 			<SectionAnalytics
 				draft={draft}
 				setDraft={setDraft}
@@ -765,9 +776,57 @@ function SectionWebsite({
 				sharedDomain={sharedDomain}
 				hasArchiveHost={hasArchiveHost}
 				websiteDomain={websiteDomain}
-				stagger={4}
+				stagger={5}
 			/>
 		</>
+	);
+}
+
+// What readers read as they sign up, on the website and every signup form (lib/reader-texts.js): each empty one keeps
+// MailCheap's, its placeholder.
+function SectionTexts({ draft, setDraft, newsletter, stagger }) {
+	function input(key, label, Control = Input) {
+		return (
+			<Control
+				name={`texts.${key}`}
+				value={draft.texts[key]}
+				maxLength={READER_TEXT_LIMITS[key]}
+				placeholder={READER_TEXT_DEFAULTS[key]}
+				aria-label={label}
+				className={Control === Textarea ? "min-h-0" : undefined}
+				rows={Control === Textarea ? 1 : undefined}
+				onChange={(event) => {
+					const { value } = event.target;
+					setDraft((current) => ({ ...current, texts: { ...current.texts, [key]: value } }));
+				}}
+			/>
+		);
+	}
+
+	return (
+		<Section title="Signup texts" stagger={stagger}>
+			<Field label="Subscribe button" as="div">
+				{input("subscribe", "Subscribe button")}
+			</Field>
+			<Field label="Reader count" as="div" hint={`${READERS_TAG} is how many readers you have, shown from ${MIN_READERS_SHOWN}`}>
+				{input("join", "Reader count")}
+			</Field>
+			<Field label="Under the form" as="div">
+				{input("free", "Under the form")}
+			</Field>
+			<Field label="After signing up" as="div">
+				{input("subscribed", "Title after signing up")}
+				{input("subscribedText", "Text after signing up", Textarea)}
+			</Field>
+			<Field
+				label="Before they confirm"
+				as="div"
+				hint={newsletter.requireConfirmation ? null : "Readers see it once signups need confirming"}
+			>
+				{input("pending", "Title before they confirm")}
+				{input("pendingText", "Text before they confirm", Textarea)}
+			</Field>
+		</Section>
 	);
 }
 
@@ -950,9 +1009,26 @@ function NoticeReview({ review, instead }) {
 		<NoticeSection>
 			<span>
 				{review.status === "in_review"
-					? `In review: a person at mailcheap checks this email before it goes out, usually within a few hours. Until then, ${instead}.`
+					? `In review: a person at MailCheap checks this email before it goes out. ${REVIEW_REPLY}. Until then, ${instead}.`
 					: `This email can't be sent${review.note ? `: ${review.note}` : ""}. Until you change it, ${instead}.`}{" "}
 				<LinkHelp article="sending" section="content-check" />
+			</span>
+		</NoticeSection>
+	);
+}
+
+// Without a plan, signup forms take no signups (lib/public-newsletters.js), so no welcome or confirmation email goes out
+// either: the paywall is a click away. hasEmail: the section's email, which new subscribers get from then on.
+function NoticePlanFirst({ hasEmail = false }) {
+	const paywall = usePaywall();
+	if (!paywall || paywall.hasPlan) return null;
+	return (
+		<NoticeSection>
+			<span>
+				Your signup forms take signups once you pick a plan{hasEmail && ", and new subscribers get this email from then on"}.{" "}
+				<button type="button" onClick={() => paywall.open("signupEmails")} className="font-medium underline underline-offset-2">
+					Pick a plan
+				</button>
 			</span>
 		</NoticeSection>
 	);

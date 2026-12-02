@@ -7,7 +7,8 @@ import { getArchiveCnameTarget, getSharedDomain, isCloud } from "@/lib/config";
 import { formatNumber } from "@/lib/format";
 import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
 import { getSignupScale } from "@/lib/plans";
-import { SIGNUP_FORM_RATE_LIMITS } from "@/lib/signup-form";
+import { MIN_READERS_SHOWN, READER_TEXT_DEFAULTS, READERS_TAG } from "@/lib/reader-texts";
+import { SIGNUP_FORM_LIMITS, SIGNUP_FORM_RATE_LIMITS, SIGNUP_FORM_TRIGGER_LABELS, SIGNUP_FORM_TRIGGER_RULES } from "@/lib/signup-form";
 
 export const metadata = getHelpPageMetadata("website");
 
@@ -45,7 +46,8 @@ export default function WebsitePage() {
 			</p>
 			<p>
 				Its fonts, colors and shapes are your newsletter&apos;s theme, as in your emails. Readers get its light or dark colors, the
-				ones their device uses, and switch between System, Light and Dark at the bottom of every page.{" "}
+				ones their device uses, and switch between System, Light and Dark at the bottom of every page, unless you give everyone
+				one mode with the theme&apos;s appearance.{isCloud() && " The bottom of every page also has a small Made with MailCheap link."}{" "}
 				<Link href={getHelpHref("design", "dark-mode")}>Design and themes</Link>
 			</p>
 
@@ -181,8 +183,8 @@ export default function WebsitePage() {
 					into the issue. Closed, it stays away for two weeks.
 				</li>
 				<li>
-					<strong>On your own site</strong>: paste the form from{" "}
-					<LinkApp href="/newsletters/form">Form for your site</LinkApp>, in the newsletter&apos;s settings.{" "}
+					<strong>On your own site</strong>: paste a form from{" "}
+					<LinkApp href="/newsletters/form">Signup forms</LinkApp>, in the newsletter&apos;s settings, where it sits or as a popup.{" "}
 					<a href="#form-on-your-site">A signup form on your own site</a>
 				</li>
 				<li>
@@ -206,11 +208,52 @@ export default function WebsitePage() {
 				suggestion when the address looks misspelled.{isCloud() && " The form also checks that a real browser sent it."}
 			</p>
 
+			<h2 id="texts">Signup texts</h2>
+			<p>
+				What readers read as they sign up is yours to write, in your words and your readers&apos; language: in the Signup texts card
+				of the <LinkApp href="/newsletters/website">Website section</LinkApp>. They show on your website and on every signup form on
+				your own site.
+			</p>
+			<ul>
+				<li>
+					<strong>Subscribe button</strong>: your website&apos;s, at the top of every page and in its forms. A form on your own site has
+					its own, on its page in <LinkApp href="/newsletters/form">Signup forms</LinkApp>.
+				</li>
+				<li>
+					<strong>Reader count</strong>: under the home page&apos;s form and at the top of the popup, once you have{" "}
+					{formatNumber(MIN_READERS_SHOWN)} readers. <code>{READERS_TAG}</code> becomes their number, as in &ldquo;
+					{READER_TEXT_DEFAULTS.join}&rdquo;.
+				</li>
+				<li>
+					<strong>Under the form</strong>: the line that follows, &ldquo;{READER_TEXT_DEFAULTS.free}&rdquo; until you write yours.
+				</li>
+				<li>
+					<strong>After signing up</strong>: the title and text readers see once they&apos;re in.
+				</li>
+				<li>
+					<strong>Before they confirm</strong>: with confirmed opt-in on, the title and text that send them to the confirmation email,
+					with the address it went to.
+				</li>
+			</ul>
+			<FigureHelp
+				src="/help/website/texts.webp"
+				alt="The Signup texts card on the Website page, its fields written in Spanish: the subscribe button, the reader count with {readers}, the line under the form, and the texts after signing up and before confirming."
+				caption="Signup texts in your readers' language"
+			/>
+			<p>
+				An empty field keeps MailCheap&apos;s text, which it shows in grey. The confirmation and welcome emails are yours to write
+				too, in <LinkApp href="/newsletters/signups">Confirm signups</LinkApp> and{" "}
+				<LinkApp href="/newsletters/welcome">Welcome email</LinkApp>. AI assistants and the API set the texts with update_newsletter.
+			</p>
+
 			<h2 id="form-on-your-site">A signup form on your own site</h2>
 			<p>
-				Turn on <LinkApp href="/newsletters/form">Form for your site</LinkApp> in the{" "}
-				<Link href={getHelpHref("newsletters")}>newsletter&apos;s settings</Link>, save, then copy one of the three tabs under Code to
-				paste:
+				Turn on Take signups on your site on the <LinkApp href="/newsletters/form">Signup forms page</LinkApp>, in the{" "}
+				<Link href={getHelpHref("newsletters")}>newsletter&apos;s settings</Link>, and save. Your newsletter starts with one form;
+				New form adds another, up to {SIGNUP_FORM_LIMITS.forms}, for another place or another offer, like a popup on your blog
+				and a card at the end of your posts. Every form&apos;s signups join the same list, and the switch and Your sites apply
+				to all of them. Each form shows how many people signed up with it, leaving out those who haven&apos;t confirmed yet.
+				Open a form, then copy one of the three tabs under Code to paste:
 			</p>
 			<FigureHelp
 				src="/help/website/code-to-paste.webp"
@@ -222,7 +265,7 @@ export default function WebsitePage() {
 					<strong>AI agent</strong>: a prompt for the AI agent that builds your site, like Cursor, Claude Code, Codex or Lovable. It
 					tells your agent what mailcheap is and gives it the script and the HTML form, with when each fits, so it picks the one
 					that fits your site and adds the form there. Once it&apos;s done, it reminds you of what&apos;s left: turning the form on,
-					if it&apos;s off, and listing your site under Where it works.
+					if it&apos;s off, and listing your site under Your sites.
 				</li>
 				<li>
 					<strong>Script</strong>: the form in your newsletter&apos;s theme. It says what happened without leaving the page, and what
@@ -234,11 +277,38 @@ export default function WebsitePage() {
 					your sites are listed.
 				</li>
 			</ul>
+			<p>Shows picks where the form appears:</p>
+			<ul>
+				<li>
+					<strong>Inline</strong>: where you paste its code, like your footer or the end of a post. Plain is the email field and
+					its button alone; Card puts them in a box under a headline and a line of text.
+				</li>
+				<li>
+					<strong>Popup</strong>: a card over the page, which dims behind it.
+				</li>
+				<li>
+					<strong>Slide-in</strong>: a card in the bottom right corner, which leaves the page as it is.
+				</li>
+			</ul>
 			<p>
-				Inline is the email field and its button alone. Card puts them in a box under a headline and a line of text: they start as
+				A popup or slide-in opens {SIGNUP_FORM_TRIGGER_LABELS.delay.toLowerCase()} on the page, once the reader is halfway down it,
+				or as their pointer leaves the page, which phones take as halfway down. Closed, it stays away for{" "}
+				{SIGNUP_FORM_TRIGGER_RULES.snoozeDays} days on that browser, and never comes back after a signup. Paste its script once on
+				each page it should open on, like in your site&apos;s footer: popups and slide-ins only work with the script.
+			</p>
+			<p>
+				A form&apos;s tag goes to everyone who signs up with it, like <code>blog</code> or <code>guide</code>, so a{" "}
+				<Link href={getHelpHref("contacts", "segments")}>segment</Link> can pick them. Its name is for you: readers never see it.
+			</p>
+			<p>
+				The card&apos;s headline and line of text start as
 				your newsletter&apos;s name and description, and follow them until you write your own. Clear one to hide it. Turn on First
 				name to ask for it above the email, so <code>{"{{first_name|there}}"}</code> can greet new readers by it; they can leave it
 				empty. <Link href={getHelpHref("writing", "first-name")}>Names and fields in your emails</Link>
+			</p>
+			<p>
+				What a form says once someone signed up, or while they confirm, is your website&apos;s:{" "}
+				<a href="#texts">signup texts</a>.
 			</p>
 			<p>Where to paste it:</p>
 			<ul>
@@ -290,8 +360,9 @@ export default function WebsitePage() {
 				unsubscribed confirms their address before they&apos;re back, even with confirmed opt-in off.
 			</p>
 			<p>
-				List your sites under Where it works and browsers only show the form there. Only the script works then, since a plain form
-				can&apos;t prove which site it&apos;s on.{" "}
+				Your forms work on any site until you list yours. To keep them on your own, click Your sites, under your forms, and type one
+				and press Enter, or click one of your domains under it: browsers then only show your forms there. Only the script works then, since a plain form can&apos;t prove which site it&apos;s
+				on.{" "}
 				{hasBotCheck
 					? "The list keeps the form off other sites; the checks above stop scripts."
 					: "On this server, nothing checks for a real browser, so the list only keeps the form off other sites' pages: a script can still name one of yours. The limits above still apply, and confirmed opt-in keeps a script's addresses out of your list."}
@@ -300,7 +371,8 @@ export default function WebsitePage() {
 			<h2 id="unsubscribe">Unsubscribing</h2>
 			<p>
 				Every email has an unsubscribe link in its footer and the one-click unsubscribe Gmail and Yahoo show next to the sender. Either
-				one unsubscribes the reader at once: only signing up again, or a resubscribe they ask you for, brings them back.
+				one unsubscribes the reader at once, one who hasn&apos;t confirmed yet included: only signing up again, or a resubscribe they
+				ask you for, brings them back.
 			</p>
 		</ArticleHelp>
 	);

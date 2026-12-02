@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ArticleHelp from "@/components/ArticleHelp";
 import LinkApp from "@/components/LinkApp";
-import { MAX_ACTIVE_API_KEYS } from "@/lib/actions/api-keys";
+import { MAX_ACTIVE_API_KEYS, MAX_MEMBER_API_KEYS } from "@/lib/actions/api-keys";
 import { isCloud } from "@/lib/config";
 import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
 
@@ -15,7 +15,8 @@ export default function ApiAndAiPage() {
 				Everything you do in the dashboard also works from code, through the REST API, and from AI assistants, through the MCP server:
 				writing drafts, with <Link href={getHelpHref("writing", "sections")}>sections</Link> for some readers, previewing them as one
 				of your contacts, sending tests, scheduling, adding contacts with their first name, tags and fields, tagging them, seeing the
-				emails each one got, building segments, reading reports. Each action runs the same checks
+				emails each one got, building segments, setting up <Link href={getHelpHref("automations")}>automations</Link>, reading
+				reports. Each action runs the same checks
 				and limits as in the dashboard.{isCloud() && " Both need a plan."} The <Link href="/docs">API and MCP docs</Link> have the setup
 				and every endpoint.
 			</p>
@@ -24,8 +25,10 @@ export default function ApiAndAiPage() {
 			<p>
 				ChatGPT, Claude and Grok Bot connect with your sign-in: add mailcheap in the assistant, then approve it on mailcheap&apos;s
 				page. Claude Code, Codex and Cursor connect with an API key. Your assistant can then write drafts, send you tests, schedule
-				issues and read your stats. Sending to your list can&apos;t be undone, so it asks you first. In ChatGPT, OpenAI lets apps make
-				changes only on its Business, Enterprise and Edu plans. <Link href="/docs/mcp">See the setup for each assistant</Link>.
+				issues and read your stats. Sending to your list can&apos;t be undone, so it asks you first, and most assistants also ask
+				before changing or deleting something. In ChatGPT, OpenAI lets apps make changes only on its Business, Enterprise and Edu plans.
+				When ChatGPT or Codex connects with your sign-in, your plan, API keys and contact exports stay in the dashboard.{" "}
+				<Link href="/docs/mcp">See the setup for each assistant</Link>.
 			</p>
 			<p>
 				Apps connected with your sign-in are listed on the <LinkApp href="/api-keys">API keys page</LinkApp>, with when they last did
@@ -50,6 +53,22 @@ export default function ApiAndAiPage() {
 			<p>
 				An account has up to {MAX_ACTIVE_API_KEYS} active keys. Revoking one stops it at once, for good. The{" "}
 				<Link href="/docs/authentication">authentication page</Link> lists the rate limits.
+			</p>
+
+			<h2 id="team">On a newsletter shared with you</h2>
+			<p>
+				When someone added you to their newsletter&apos;s <Link href={getHelpHref("team")}>team</Link>, your keys and assistants work
+				on it too, with your role there: an admin&apos;s do what admins do, a member&apos;s write drafts and add contacts, without
+				sending. Open the newsletter in the dashboard, then create a key on the <LinkApp href="/api-keys">API keys page</LinkApp>:
+				it reaches that newsletter alone. You have up to {MAX_MEMBER_API_KEYS} active keys on each newsletter shared with you.
+			</p>
+			<p>
+				An assistant you connect with your sign-in asks which newsletter it works on: your own account, or one shared with you. It
+				works on one at a time; to switch, connect it again and pick the other.
+			</p>
+			<p>
+				The newsletter&apos;s owner sees every key and app on it, with who made it, on their API keys page, gets a notification for
+				each new one, and can revoke any. Once you&apos;re off the team, they stop.
 			</p>
 		</ArticleHelp>
 	);

@@ -18,8 +18,11 @@ export const MESSAGE_STATUSES = [
 const messageSchema = new mongoose.Schema(
 	{
 		// maiteam (PATCHES.md P6): "sequence", one step of a welcome sequence for one enrollment.
-		kind: { type: String, enum: ["campaign", "last-chance", "welcome", "confirmation", "test", "sequence"], required: true },
+		kind: { type: String, enum: ["campaign", "last-chance", "welcome", "confirmation", "automation", "test", "sequence"], required: true },
 		campaignId: { type: mongoose.Schema.Types.ObjectId, ref: "Campaign" },
+		// An automation's email (models/Automation.js): the automation and its step.
+		automationId: { type: mongoose.Schema.Types.ObjectId, ref: "Automation" },
+		stepId: { type: mongoose.Schema.Types.ObjectId },
 		sequenceId: { type: mongoose.Schema.Types.ObjectId, ref: "Sequence" },
 		enrollmentId: { type: mongoose.Schema.Types.ObjectId, ref: "Enrollment" },
 		stepPosition: { type: Number },
@@ -28,8 +31,13 @@ const messageSchema = new mongoose.Schema(
 		email: { type: String, required: true, lowercase: true, trim: true },
 		provider: { type: String },
 		status: { type: String, enum: MESSAGE_STATUSES, default: "queued" },
-		// The contact had never received an email from this account (lib/first-send.js).
+		// The contact had never received an issue from this account (lib/first-send.js).
 		firstSend: { type: Boolean },
+		// The contact signed up through a form in the last LIMITS.signupDays (lib/config.js): its complaint or spam trap only
+		// pauses.
+		recentSignup: { type: Boolean },
+		// Gmail first deferred it to rate limit its domain (lib/send-backoff.js).
+		rateLimitedAt: { type: Date },
 		// A Gmail reader a new domain sends on a later day: not before then (lib/sending.js markSendAfter).
 		sendAfter: { type: Date },
 		// The email provider's id for it, when the send returns one; else the first event fills it in.
@@ -48,7 +56,7 @@ const messageSchema = new mongoose.Schema(
 		clickedLinks: { type: [String], default: undefined },
 		bouncedAt: Date,
 		complainedAt: Date,
-		// Gmail refused it as likely unsolicited (lib/email-event-rules.js): it stays sent, and counts against its send.
+		// Their inbox refused it as spam (lib/email-event-rules.js): it stays sent, and counts against its send.
 		refusedAt: Date,
 		// They unsubscribed through it: the latest issue they got, for an unsubscribe link or their mail app's button
 		// (app/api/unsubscribe), or the email the provider's own unsubscribe names (lib/email-events.js).
@@ -68,6 +76,17 @@ messageSchema.index(
 	{ campaignId: 1, contactId: 1, kind: 1 },
 	{ unique: true, partialFilterExpression: { kind: "last-chance" } }
 );
+// Each email of an automation once per contact, however often its job runs.
+messageSchema.index(
+	{ automationId: 1, stepId: 1, contactId: 1 },
+	{ unique: true, partialFilterExpression: { kind: "automation" } }
+);
+// An automation's emails to a contact in the last day, which caps them per person (lib/automations.js), and an
+// automation's emails in the last minutes, which caps them per newsletter.
+messageSchema.index({ contactId: 1, createdAt: -1 }, { partialFilterExpression: { kind: "automation" } });
+messageSchema.index({ newsletterId: 1, createdAt: -1 }, { partialFilterExpression: { kind: "automation" } });
+// An automation's emails to new contacts since its steps started (lib/automations.js).
+messageSchema.index({ automationId: 1, createdAt: 1 }, { partialFilterExpression: { kind: "automation", firstSend: true } });
 // maiteam (P6): one email per enrollment and step, the old fork's index: sequence:<enrollmentId>:<position> sends once.
 messageSchema.index(
 	{ enrollmentId: 1, stepPosition: 1 },
@@ -88,5 +107,9 @@ messageSchema.index({ accountId: 1, campaignId: 1 }, { partialFilterExpression: 
 messageSchema.index({ accountId: 1, sentAt: -1 });
 // The addresses outside the team an account's tests reached in the last day (lib/test-recipients.js).
 messageSchema.index({ accountId: 1, createdAt: -1 }, { partialFilterExpression: { kind: "test" } });
+// Refusals by inbox, across accounts (lib/inbox-refusals.js): few emails have one.
+messageSchema.index({ refusedAt: -1, accountId: 1 }, { partialFilterExpression: { refusedAt: { $type: "date" } } });
+// An account's emails Gmail deferred in the last hour (lib/send-backoff.js): few emails have one.
+messageSchema.index({ accountId: 1, rateLimitedAt: -1 }, { partialFilterExpression: { rateLimitedAt: { $type: "date" } } });
 
 export default mongoose.models.Message || mongoose.model("Message", messageSchema);

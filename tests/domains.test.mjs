@@ -114,10 +114,12 @@ before(async () => {
 		sendBatchRoute: await import("../app/api/jobs/send-batch/route.js"),
 		billing: await import("../lib/billing.js"),
 		domainsLib: await import("../lib/domains.js"),
+		domainLists: await import("../lib/domain-lists.js"),
 		hostRouting: await import("../lib/host-routing.js"),
 		Account: (await import("../models/Account.js")).default,
 		Campaign: (await import("../models/Campaign.js")).default,
 		Domain: (await import("../models/Domain.js")).default,
+		DomainList: (await import("../models/DomainList.js")).default,
 		Message: (await import("../models/Message.js")).default,
 		Newsletter: (await import("../models/Newsletter.js")).default,
 	};
@@ -225,7 +227,7 @@ describe("from addresses", () => {
 	});
 
 	test("before the provider's keys are in, the shared address waits without an alert; once they are, a failure alerts the admins", async () => {
-		const alerts = () => platformEmails.filter(({ subject }) => subject === "[mailcheap] Shared address not set up").length;
+		const alerts = () => platformEmails.filter(({ subject }) => subject === "[MailCheap] Action needed: Shared address not set up").length;
 		const before = { alerts: alerts(), calls: calls.length };
 		const user = await withEnv({ SES_ACCESS_KEY_ID: "", SES_SECRET_ACCESS_KEY: "" }, () => customer("no-provider@example.com", "no-provider"));
 		const waiting = await m.Newsletter.findOne({ accountId: user.accountId }).lean();
@@ -255,8 +257,9 @@ describe("from addresses", () => {
 		const id = await draft(user);
 		await as(user, () => m.contacts.importContacts({ newsletterId: user.newsletterId, consent: true, rows: [{ email: "reader@example.org", status: "active" }] }));
 		assert.deepEqual(await as(user, () => m.campaigns.sendCampaign(id, {})), { ok: true });
-		// Changed behind the dashboard's back: the send itself refuses it.
+		// Changed behind the dashboard's back, the address the send started with included: the send itself refuses it.
 		await m.Newsletter.updateOne({ accountId: user.accountId, _id: user.newsletterId }, { $set: { fromEmail: "ceo@bigbank.com" } });
+		await m.Campaign.updateOne({ accountId: user.accountId, _id: id }, { $set: { "sentFrom.fromEmail": "ceo@bigbank.com" } });
 		const before = sent.length;
 		await runJobs();
 		assert.equal(sent.length, before, "nothing went out");
@@ -291,7 +294,7 @@ describe("own domains", () => {
 		state.identities.get("owner-mail.com").verified = true;
 		cnames.set("news.owner-mail.com", ["cname.mailcheap.ai"]);
 		assert.deepEqual(await as(user, () => m.domains.checkDomainAction(String(domain._id))), { ok: true, verified: true });
-		assert.equal((await m.Newsletter.findOne({ accountId: user.accountId }).lean()).archiveHost, undefined, "a CNAME to mailcheap moves nothing");
+		assert.equal((await m.Newsletter.findOne({ accountId: user.accountId }).lean()).archiveHost, undefined, "a CNAME to MailCheap moves nothing");
 
 		assert.deepEqual(await as(user, () => m.campaigns.sendTestCampaign(id)), { ok: true });
 		const email = sent.at(-1);
@@ -426,12 +429,46 @@ describe("own domains", () => {
 		assert.deepEqual(await switchTo(user, theirs, "hi"), { error: "Domain not found" });
 	});
 
+	test("on MailCheap Cloud, a subdomain from a free subdomain service or a domain with an insult can't be added", async () => {
+		const user = await customer("free-subdomain@example.com", "free-subdomain");
+		const add = (domain) => as(user, () => m.domains.addDomainAction(null, form({ domain })));
+		assert.deepEqual(await add("mochagovno.publicvm.com"), {
+			error: "Subdomains of publicvm.com can't send from MailCheap: add a domain you own, or send from your newsletter's MailCheap address",
+		});
+		assert.match((await add("news.duckdns.org")).error, /^Subdomains of duckdns\.org can't send/);
+		assert.deepEqual(await add("govno-mail.com"), { error: "This domain can't be added" });
+		assert.equal(await m.Domain.countDocuments({ accountId: user.accountId }), 0);
+		assert.deepEqual(await add("mail.free-subdomain.com"), { ok: true, domain: "mail.free-subdomain.com" }, "a subdomain of a domain of its own");
+	});
+
+	test("on MailCheap Cloud, a domain on StopForumSpam's spam list or under one, or a throwaway inbox service's, can't be added", async () => {
+		const user = await customer("listed-domain@example.com", "listed-domain");
+		const add = (domain) => as(user, () => m.domains.addDomainAction(null, form({ domain })));
+		const refused = { error: "This domain can't be added" };
+		await m.DomainList.create({ _id: "spam", domains: ["toxic-sender.com"], count: 1 });
+		try {
+			await withEnv({ STOPFORUMSPAM_COMMERCIAL_OK: "1" }, async () => {
+				m.domainLists.clearDomainListCache();
+				assert.deepEqual(await add("toxic-sender.com"), refused);
+				assert.deepEqual(await add("news.toxic-sender.com"), refused, "the domain registered above it is on the list");
+			});
+			assert.deepEqual(await add("10minutemail.com"), refused, "a throwaway inbox service");
+			await withEnv({ STOPFORUMSPAM_COMMERCIAL_OK: "" }, async () => {
+				m.domainLists.clearDomainListCache();
+				assert.deepEqual(await add("toxic-sender.com"), { ok: true, domain: "toxic-sender.com" }, "the spam list is off without StopForumSpam's waiver");
+			});
+		} finally {
+			await m.DomainList.deleteOne({ _id: "spam" });
+			m.domainLists.clearDomainListCache();
+		}
+	});
+
 	test("a domain belongs to one account: a second one is refused", async () => {
 		const first = await customer("first-owner@example.com", "first-owner");
 		const second = await customer("second-owner@example.com", "second-owner");
 		await addVerifiedDomain(first, "taken.com");
 		const result = await as(second, () => m.domains.addDomainAction(null, form({ domain: "taken.com" })));
-		assert.deepEqual(result, { error: "taken.com is used by another mailcheap account" });
+		assert.deepEqual(result, { error: "taken.com is used by another MailCheap account" });
 		assert.match((await saveFrom(second, "second-owner", "hi@taken.com")).error, /Add taken.com on the Domains page first/);
 		assert.equal(await m.Domain.countDocuments({ accountId: second.accountId }), 0);
 		assert.deepEqual(await as(first, () => m.domains.addDomainAction(null, form({ domain: "taken.com" }))), { error: "taken.com is already added" });
@@ -478,10 +515,10 @@ function answerDns(domain, how) {
 }
 
 function stoppedAlerts(domain) {
-	return platformEmails.filter(({ subject }) => subject === `[mailcheap] Sending from ${domain} stopped`);
+	return platformEmails.filter(({ subject }) => subject === `[MailCheap] Sending from ${domain} stopped`);
 }
 
-describe("DNS records mailcheap looks at itself", () => {
+describe("DNS records MailCheap looks at itself", () => {
 	test("records behind Cloudflare's proxy stop a verified domain: a test says why, the page and the API show it, its owner hears once, and it sends again once fixed", async () => {
 		const user = await customer("proxied@example.com", "proxied-news");
 		const domain = await addVerifiedDomain(user, "proxied-mail.com");
