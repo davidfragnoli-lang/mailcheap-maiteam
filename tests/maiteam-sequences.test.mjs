@@ -330,7 +330,7 @@ describe("maiteam welcome sequences", () => {
 		const sequence = await sequenceOf();
 		assert.equal(sequence.stats.refused, 10);
 		assert.equal(sequence.status, "paused");
-		assert.match(sequence.pauseReason, /^Gmail refusal rate of 100\.00% on this sequence \(limit 2\.00%\)\. Gmail refuses emails it reads as unsolicited: check that these contacts asked for your emails before you resume\.$/);
+		assert.match(sequence.pauseReason, /^Refusal rate of 100\.00% on this sequence \(limit 2\.00%\)\. Inboxes like Gmail refuse emails they read as unsolicited: check that these contacts asked for your emails before you resume\.$/);
 		for (const email of readers) {
 			const contact = await contactOf(user, email);
 			assert.equal(contact.status, "active", email);
@@ -591,7 +591,7 @@ test("a step that reuses a held welcome is skipped like the welcome; the next st
 	const user = await customer("seq-held", { requireConfirmation: false, welcome: WELCOME });
 	const newsletter = await m.Newsletter.findOne({ accountId: user.accountId, _id: user.newsletterId }).lean();
 	const hash = hashReviewInput(getReviewInput({ campaign: getOwnSignupEmail(newsletter, "welcome"), newsletter }));
-	await m.Newsletter.updateOne({ accountId: user.accountId, _id: user.newsletterId }, { $set: { "reviews.welcome": { hash, outcome: "block", checkedAt: new Date() } } });
+	await m.Newsletter.updateOne({ accountId: user.accountId, _id: user.newsletterId }, { $set: { "reviews.welcome": { hash, outcome: "block", categories: ["scam"], reasons: ["Test"], checkedAt: new Date() } } });
 	await createSequence(user, { name: "Held", slug: "held", steps: [{ delayDays: 0, useWelcome: true }, { delayDays: 1, subject: "Day 1", markdown: "Hello again" }] });
 	const reader = "reader@seq-held.example.org";
 	await signUp(user, reader, { sequence: "held" });

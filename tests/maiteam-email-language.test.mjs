@@ -38,6 +38,39 @@ for (const [language, strings] of Object.entries(EXPECTED)) {
 	}
 }
 
+// FRA-25998 r12: upstream 8eaae67's confirmation footer doesn't say the reader subscribed. It is in each language, in
+// upstream's theme and under a look (P3c), in the HTML and the text part; every other email keeps the reason above.
+const CONFIRM_REASONS = {
+	en: "You're receiving this to confirm you want emails from fortuna.",
+	es: "Recibes este correo para confirmar que quieres recibir los correos de fortuna.",
+	fr: "Vous recevez cet e-mail pour confirmer que vous souhaitez recevoir les e-mails de fortuna.",
+	it: "Ricevi questa email per confermare che vuoi ricevere le email di fortuna.",
+	de: "Du erhältst diese E-Mail, um zu bestätigen, dass du E-Mails von fortuna erhalten möchtest.",
+};
+for (const [language, reason] of Object.entries(CONFIRM_REASONS)) {
+	test(`${language} confirmation footer, in the theme and under a look`, () => {
+		for (const options of [{}, LOOKS.look, { look: { preset: "maiteam", product: "fortuna" } }]) {
+			const { html, text } = render(newsletter(language === "en" ? null : language), { ...options, isConfirmation: true });
+			assert.ok(html.includes(reason), html);
+			assert.ok(text.includes(`${reason}\n${EXPECTED[language].text}`), text);
+			assert.ok(!html.includes(EXPECTED[language].reason) && !text.includes(EXPECTED[language].reason), "not the subscriber's reason");
+		}
+	});
+}
+
+test("upstream's UTM parameters reach an email's links under a look too, and never its own links", () => {
+	const utm = { source: "fortuna", campaign: "welcome" };
+	const markdown = "[Read](https://example.com/read) and [signed](https://example.com/file?sig=1).";
+	for (const options of [{}, LOOKS.look]) {
+		const { html } = render(newsletter("es"), { ...options, markdown, utm });
+		assert.ok(html.includes('href="https://example.com/read?utm_source=fortuna&amp;utm_medium=email&amp;utm_campaign=welcome"'), html);
+		assert.ok(html.includes('href="https://example.com/file?sig=1"'), "a link with a query stays as written");
+		assert.ok(html.includes(`href="${UNSUBSCRIBE}"`) && !html.includes("unsubscribe?token=t&amp;utm"), "the footer's link is untouched");
+	}
+	const web = render(newsletter("es"), { ...LOOKS.look, markdown, utm, isWebVersion: true });
+	assert.ok(!web.html.includes("utm_source"), "the web version has none");
+});
+
 test("a newsletter without a name gets the language's own fallback", () => {
 	assert.match(render(newsletter("es", { name: "" })).html, /te suscribiste a este boletín\./);
 	assert.match(render(newsletter("fr", { name: "" })).text, /inscription à cette newsletter\./);

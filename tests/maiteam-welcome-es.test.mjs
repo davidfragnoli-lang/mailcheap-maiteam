@@ -140,11 +140,13 @@ describe("fortuna-es waitlist webhook", () => {
 	const contactOf = (email) => m.Contact.findOne({ accountId: user.accountId, email }).lean();
 	const emailsTo = (email) => sesEmails.filter((sent) => sent.to === email);
 	const kindOf = (sent) => sent.tags.find(({ name }) => name === "kind")?.value;
-	// QI-27854 option A: mailcheap's own footer in Spanish, with the one working unsubscribe link and the address.
+	// QI-27854 option A: mailcheap's own footer in Spanish, with the one working unsubscribe link and the address. The
+	// confirmation email's says why it came without saying they subscribed (upstream 8eaae67, P12 confirmReason).
 	function assertSpanishFooter(sent) {
+		const reason = kindOf(sent) === "confirmation" ? "Recibes este correo para confirmar que quieres recibir los correos de fortuna\\." : "Recibes este correo porque te suscribiste a fortuna\\.";
 		assert.match(sent.html, /<html lang="es">/);
-		assert.match(sent.html, /Recibes este correo porque te suscribiste a fortuna\.(?:<br>\n| )<a (?:class="[^"]*" )?href="http[^"]+\/unsubscribe\?token=[^"]+"[^>]*>Darte de baja<\/a><br>1 Main St, Paris/);
-		assert.match(sent.text, /Recibes este correo porque te suscribiste a fortuna\.\nDarte de baja: http\S+\/unsubscribe\?token=\S+\n1 Main St, Paris/);
+		assert.match(sent.html, new RegExp(`${reason}(?:<br>\\n| )<a (?:class="[^"]*" )?href="http[^"]+\\/unsubscribe\\?token=[^"]+"[^>]*>Darte de baja<\\/a><br>1 Main St, Paris`));
+		assert.match(sent.text, new RegExp(`${reason}\\nDarte de baja: http\\S+\\/unsubscribe\\?token=\\S+\\n1 Main St, Paris`));
 		assert.doesNotMatch(`${sent.html}\n${sent.text}`, /receiving this|Unsubscribe<|Unsubscribe:/);
 	}
 
