@@ -7,6 +7,7 @@ import { connectDb } from "@/lib/db";
 import { answerPage, describeOrigin, isFromPage, readLinkToken } from "@/lib/link-pages";
 import { recordPendingAction } from "@/lib/maiteam/cutover";
 import { activateAwaitingEnrollments } from "@/lib/maiteam/sequence-store";
+import { enterSequenceSubscriber } from "@/lib/maiteam/sequence-subscriber";
 import { findOpenNewsletter } from "@/lib/public-newsletters";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 import { queueSignupEmail } from "@/lib/signup-holds";
@@ -31,17 +32,18 @@ export async function POST(request) {
 	// maiteam (P8d): a signup the old server took after its dump, clicked during the cutover hold: the catch-up confirms it.
 	if (!contact && (await recordPendingAction("confirm", reference))) return answerPage({ ok: true });
 	if (contact?.status !== "active") return answerPage({ error: "invalid" }, 400);
-	// maiteam (P6): the click starts the contact's welcome sequences, which replace the welcome email. On every click, so
-	// one that failed halfway is picked up by the next.
+	// maiteam (P6): the click starts the contact's welcome sequences, which replace the welcome email, not the automations
+	// confirming starts. On every click, so one that failed halfway is picked up by the next.
 	const { inSequence } = await activateAwaitingEnrollments({ accountId: newsletter.accountId, contact });
 
-	if (confirmed && isSendingEnabled() && !inSequence) {
+	if (confirmed && isSendingEnabled()) {
 		// Skipped while the newsletter confirms signups: the confirmation was their one email. Confirming proves they asked,
 		// so it goes while the newsletter waits for its review, unless it was rejected (lib/signup-holds.js).
 		after(() =>
-			queueSignupEmail({ newsletter, contact, kind: "welcome", isVerified: true }).catch((error) =>
-				console.error(`[confirm] Welcome email for ${contact._id} failed:`, error.message)
-			)
+			(inSequence
+				? enterSequenceSubscriber({ newsletter, contact })
+				: queueSignupEmail({ newsletter, contact, kind: "welcome", isVerified: true })
+			).catch((error) => console.error(`[confirm] Welcome email for ${contact._id} failed:`, error.message))
 		);
 	}
 	return answerPage({ ok: true });
