@@ -116,7 +116,7 @@ const setReview = (user, review) =>
 const loadReview = async (user) => (await m.Newsletter.findOne({ accountId: user.accountId, _id: user.newsletterId }).select("+senderReview").lean()).senderReview;
 const loadContact = (user, email) => m.Contact.findOne({ accountId: user.accountId, newsletterId: user.newsletterId, email }).lean();
 const countEmails = (user, kind, email) => m.Message.countDocuments({ accountId: user.accountId, kind, email });
-const emailsTo = (to, since) => platformEmails.slice(since).filter((email) => [email.to].flat().includes(to) && email.subject.startsWith("[MailCheap]"));
+const emailsTo = (to, since) => platformEmails.slice(since).filter((email) => [email.to].flat().includes(to) && email.subject.startsWith("[mailcheap]"));
 const releaseJobs = (user) => published.filter(({ url, body }) => url.endsWith("/api/jobs/release-signups") && body?.newsletterId === user.newsletterId);
 
 // The latest run of the job that sends what waited.
@@ -250,11 +250,11 @@ test("one the review holds keeps its signup emails waiting, and its owner and th
 	assert.equal(await countEmails(user, "confirmation", "pending@example.org"), 0);
 	assert.equal((await loadReview(user)).status, "review");
 	const [toOwner] = emailsTo("held-signups@example.com", emailsBefore);
-	assert.equal(toOwner?.subject, "[MailCheap] Your newsletter is in review");
+	assert.equal(toOwner?.subject, "[mailcheap] Your newsletter is in review");
 	assert.match(toOwner.text, /contacts added by hand or through the API get theirs once it's approved\./);
 	assert.deepEqual(
 		emailsTo("admin@example.com", emailsBefore).map(({ subject }) => subject),
-		["[MailCheap] Action needed: A newsletter waits for your review"]
+		["[mailcheap] Action needed: A newsletter waits for your review"]
 	);
 });
 
@@ -285,7 +285,7 @@ test("confirmation emails stop for the day at the plan's cap: past it, new signu
 	);
 	assert.equal((await loadContact(user, "pending3@example.org")).status, "pending", "they still join");
 	const [notice] = emailsTo("capped-confirmations@example.com", emailsBefore);
-	assert.equal(notice?.subject, "[MailCheap] Confirmation emails capped for today");
+	assert.equal(notice?.subject, "[mailcheap] Confirmation emails capped for today");
 	assert.match(notice.text, /Until tomorrow, new signups join without one, and signing up again then sends it\./);
 });
 

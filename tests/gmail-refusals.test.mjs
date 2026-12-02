@@ -23,8 +23,8 @@ const TELEGRAM = { TELEGRAM_BOT_TOKEN: "123456:test-bot-token-never-logged", TEL
 const GMAIL_UNSOLICITED =
 	"[192.0.2.10      12] Gmail has detected that this message is likely unsolicited mail. To reduce the amount of spam sent to Gmail, this message has been blocked. For more information, go to  https://support.google.com/mail/?p=UnsolicitedMessageError abc123 - gsmtp";
 const PAUSE_REASON =
-	/^Refusal rate of \d+\.\d{2}% on this campaign \(limit 2\.00%\)\. Inboxes like Gmail refuse emails they read as unsolicited: check that these contacts asked for your emails before you resume: at 5\.00% with 25 refusals, a person at MailCheap takes a look before the rest goes out\.$/;
-const HOLD_REASON = /^In review: a person at MailCheap takes a look before the rest goes out\. We typically reply within 24 hours/;
+	/^Refusal rate of \d+\.\d{2}% on this campaign \(limit 2\.00%\)\. Inboxes like Gmail refuse emails they read as unsolicited: check that these contacts asked for your emails before you resume: at 5\.00% with 25 refusals, a person at mailcheap takes a look before the rest goes out\.$/;
+const HOLD_REASON = /^In review: a person at mailcheap takes a look before the rest goes out\. We typically reply within 24 hours/;
 
 test("only Gmail refusing an email to a Gmail address as unsolicited counts against its send", () => {
 	const READER = "reader@gmail.com";
@@ -168,8 +168,8 @@ describe("a send Gmail refuses as unsolicited", () => {
 
 		const emails = platformEmails.slice(before.emails).map(({ to, subject }) => [to[0], subject]);
 		assert.deepEqual(emails, [
-			["refused-list@example.com", "[MailCheap] Campaign paused"],
-			["admin@example.com", "[MailCheap] Action needed: Inboxes refuse a campaign as unsolicited"],
+			["refused-list@example.com", "[mailcheap] Campaign paused"],
+			["admin@example.com", "[mailcheap] Action needed: Inboxes refuse a campaign as unsolicited"],
 		]);
 		const telegram = telegramMessages.slice(before.telegram);
 		assert.equal(telegram.length, 1);

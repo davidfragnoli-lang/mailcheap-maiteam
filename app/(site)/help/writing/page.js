@@ -451,7 +451,7 @@ export default function WritingPage() {
 				<code>{UNSUBSCRIBE_PLACEHOLDER}</code> in its link, quotes around it or not: the footer is then left out, so add your postal
 				address to the HTML too.
 				Names and fields go in its text, or in an attribute between quotes: one anywhere else in its code, like a comment, a style
-				sheet or an attribute without quotes, has a person at MailCheap{" "}
+				sheet or an attribute without quotes, has a person at mailcheap{" "}
 				<Link href={getHelpHref("sending", "content-check")}>look at the issue</Link> before it goes out.{" "}
 				<Link href={getHelpHref("api-and-ai")}>API and AI assistants</Link>
 			</p>

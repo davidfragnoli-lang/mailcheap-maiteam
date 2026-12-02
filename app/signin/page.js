@@ -22,8 +22,8 @@ import { toSafeNextPath } from "@/lib/validation";
 export function generateMetadata() {
 	if (!isCloud()) return { title: "Sign in" };
 	return {
-		title: { absolute: "Log in to MailCheap" },
-		description: "Log in to MailCheap, or sign up, with Google or a code sent to your email.",
+		title: { absolute: "Log in to mailcheap" },
+		description: "Log in to mailcheap, or sign up, with Google or a code sent to your email.",
 		robots: { index: true, follow: true },
 		alternates: { canonical: `${getAppUrl()}/signin` },
 	};

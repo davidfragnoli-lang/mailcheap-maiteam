@@ -13,7 +13,7 @@ export default function BadgeMadeWith({ slug }) {
 		>
 			<LogoMailcheap className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
 			<span>
-				Made with <span className="font-semibold text-foreground">MailCheap</span>
+				Made with <span className="font-semibold text-foreground">mailcheap</span>
 			</span>
 		</a>
 	);

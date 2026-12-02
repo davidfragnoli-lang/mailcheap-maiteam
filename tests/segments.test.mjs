@@ -238,7 +238,7 @@ describe("segments through the API", () => {
 		assert.deepEqual(
 			messages.map(({ contactId, kind }) => `${contactId} ${kind}`).sort(),
 			[`${lapsed._id} campaign`, `${cold._id} last-chance`, `${newbie._id} campaign`].sort(),
-			"list cleanup, always on MailCheap Cloud, asks the cold one first"
+			"list cleanup, always on mailcheap Cloud, asks the cold one first"
 		);
 
 		// Sending another draft to everyone instead, from the send call itself.

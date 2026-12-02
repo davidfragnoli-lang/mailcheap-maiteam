@@ -23,7 +23,7 @@ export default function FormSenderAnswers({ newsletterId, questions }) {
 		startTransition(async () => {
 			const result = await answerReviewQuestions(newsletterId, answers);
 			if (result?.error) return toast.error(result.error);
-			toast.success("Thanks, a person at MailCheap reads your answers next");
+			toast.success("Thanks, a person at mailcheap reads your answers next");
 			router.refresh();
 		});
 	}

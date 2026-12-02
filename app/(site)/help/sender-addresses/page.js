@@ -48,7 +48,7 @@ export default function SenderAddressesPage() {
 				builds its own reputation with inboxes. On the <LinkApp href="/domains">Domains page</LinkApp>, under Add your domain, type
 				the domain and the address&apos;s name before the @.
 				{isCloud() &&
-					" Adding a domain needs a plan, and it has to be one you own: a subdomain from a free subdomain service, like duckdns.org, can't send from MailCheap, and neither can a domain on a list of known spam or throwaway domains."}
+					" Adding a domain needs a plan, and it has to be one you own: a subdomain from a free subdomain service, like duckdns.org, can't send from mailcheap, and neither can a domain on a list of known spam or throwaway domains."}
 				{hasOwnHost && (
 					<>
 						{" "}

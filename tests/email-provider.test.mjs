@@ -45,7 +45,7 @@ test("a provider that doesn't answer or is out of service for now is an outage, 
 	assert.equal(isProviderOutage(aws("InternalFailure", 500)), false);
 	assert.equal(isProviderOutage(aws("BadRequestException", 400)), false);
 	assert.equal(isProviderOutage(Object.assign(new Error("Socket timed out"), { name: "TimeoutError" })), true);
-	assert.equal(isProviderOutage(new Error("PostShiba didn't return the SMTP credential's login")), false, "MailCheap's own surprise is looked at");
+	assert.equal(isProviderOutage(new Error("PostShiba didn't return the SMTP credential's login")), false, "mailcheap's own surprise is looked at");
 	assert.equal(isProviderOutage(undefined), false);
 });
 

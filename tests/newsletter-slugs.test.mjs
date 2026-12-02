@@ -81,7 +81,7 @@ describe("checking a slug", () => {
 		assert.deepEqual(await saveSlug(jane, "www"), { error: "www is reserved for mailcheap, pick another slug" });
 	});
 
-	test("on MailCheap Cloud, an insult or a slug that passes for a brand's support isn't available; a self-hosted server takes them", async () => {
+	test("on mailcheap Cloud, an insult or a slug that passes for a brand's support isn't available; a self-hosted server takes them", async () => {
 		const user = await customer("slug-rules@example.com", "rules-notes");
 		assert.deepEqual(await check(user, "paypal-support"), {
 			slug: "paypal-support",
@@ -152,7 +152,7 @@ describe("the name before the @ on the shared address", () => {
 		assert.equal(patched.body.fromEmail, "notes@named-notes.mailcheap.ai");
 	});
 
-	test("never passes for a mailbox of the domain or an account, billing or support team, nor on MailCheap Cloud for a brand", async () => {
+	test("never passes for a mailbox of the domain or an account, billing or support team, nor on mailcheap Cloud for a brand", async () => {
 		const user = await customer("name-refused@example.com", "refused-notes");
 		for (const name of ["billing", "support", "postmaster", "acme-billing"]) {
 			assert.deepEqual(await saveFrom(user, `${name}@refused-notes.mailcheap.ai`, "refused-notes"), { error: `${name}@ isn't available, pick another name` }, name);

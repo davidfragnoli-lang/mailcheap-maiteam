@@ -49,7 +49,7 @@ export default function NewslettersPage() {
 						? ` Your shared address (hello@slug.${sharedDomain}, or the name you picked before the @) and your website (slug.${sharedDomain}) follow it, so changing it moves them.`
 						: " Your website's address follows it."}
 					{hasOwnHost && " A website on your own domain stays there."}{" "}
-					A few names like www, api or mail are kept by MailCheap.
+					A few names like www, api or mail are kept by mailcheap.
 					{isCloud() &&
 						" Insults aren't available as a name or a slug, and neither is a slug that passes for a brand's account or support team, like paypal-support."}{" "}
 					An account changes slugs {SLUG_CHANGES.limit} times {formatWindow(SLUG_CHANGES.window)} at most.
@@ -241,10 +241,10 @@ export default function NewslettersPage() {
 
 					<h2 id="inbox-check" data-cloud>Getting mailcheap&apos;s emails in your inbox</h2>
 					<p>
-						MailCheap only emails you about your account, like a campaign that needs you or your summary, never for marketing. So
+						mailcheap only emails you about your account, like a campaign that needs you or your summary, never for marketing. So
 						those always reach you, once you have a plan and your newsletter&apos;s get-started list is closed or done, a card at the
-						bottom right of the <LinkApp href="/">dashboard</LinkApp> sends you an email from MailCheap: reply to it with anything,
-						and your mail app files MailCheap&apos;s next emails in your inbox. If it&apos;s in another folder, move it to your inbox
+						bottom right of the <LinkApp href="/">dashboard</LinkApp> sends you an email from mailcheap: reply to it with anything,
+						and your mail app files mailcheap&apos;s next emails in your inbox. If it&apos;s in another folder, move it to your inbox
 						too.
 					</p>
 					<p>

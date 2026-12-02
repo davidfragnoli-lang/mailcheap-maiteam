@@ -54,7 +54,7 @@ export default function PlansPage() {
 				you&apos;ve used.
 			</p>
 			<p>
-				Before your first issues, MailCheap looks at who sends your newsletter, and may ask you a few questions on your{" "}
+				Before your first issues, mailcheap looks at who sends your newsletter, and may ask you a few questions on your{" "}
 				<LinkApp href="/">overview</LinkApp>.{" "}
 				<Link href={getHelpHref("sending", "newsletter-review")}>Your newsletter&apos;s review</Link> If we can&apos;t take your
 				newsletter on board, or your account is blocked, while it&apos;s new, before your second issue goes out and before your plan
@@ -64,7 +64,7 @@ export default function PlansPage() {
 
 			<h2 id="emails">What counts as an email</h2>
 			<p>
-				Every email MailCheap sends for you: issues, <Link href={getHelpHref("automations")}>automation</Link> emails, last-chance
+				Every email mailcheap sends for you: issues, <Link href={getHelpHref("automations")}>automation</Link> emails, last-chance
 				emails, test emails, and welcome and confirmation emails. An issue
 				sent to 1,000 subscribers is 1,000 emails. The count starts over every month, on the day your plan started. The{" "}
 				<LinkApp href="/billing">billing page</LinkApp> and the <LinkApp href="/">overview</LinkApp> show how many you&apos;ve used.

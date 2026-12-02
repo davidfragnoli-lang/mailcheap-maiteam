@@ -122,7 +122,7 @@ function paid(user, { renewals = 0, amount = 1900 } = {}) {
 
 const requestsTo = (method, path) => stripe.requests.filter((request) => request.method === method && request.path === path);
 const loadAccount = (user) => m.Account.findById(user.accountId).lean();
-const emailsTo = (since, email) => platformEmails.slice(since).filter(({ to, subject }) => [to].flat().includes(email) && subject.startsWith("[MailCheap]"));
+const emailsTo = (since, email) => platformEmails.slice(since).filter(({ to, subject }) => [to].flat().includes(email) && subject.startsWith("[mailcheap]"));
 
 async function customer(email) {
 	const user = await signIn(email);
@@ -183,7 +183,7 @@ describe("picking a plan", () => {
 	});
 });
 
-describe("a new account MailCheap can't take on board", () => {
+describe("a new account mailcheap can't take on board", () => {
 	test("blocked before its second issue and its plan's renewal: its plan is canceled at once and its payment refunded in full, once", async () => {
 		const user = await customer("refund-block@example.com");
 		await addSentIssue(user);

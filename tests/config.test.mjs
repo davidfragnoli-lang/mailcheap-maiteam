@@ -61,7 +61,7 @@ test("mailcheap Cloud needs both Stripe keys and RESEND_API_KEY; a self-hosted s
 	assert.deepEqual(getConfigProblems({ ...STRONG, MAILCHEAP_CLOUD: "yes" }), [], "only exactly true is the cloud");
 });
 
-test("MailCheap Cloud doesn't start without an OpenAI key, which would let every issue and sender through unchecked", () => {
+test("mailcheap Cloud doesn't start without an OpenAI key, which would let every issue and sender through unchecked", () => {
 	const { OPENAI_MODERATION_API_KEY: _key, ...withoutKey } = CLOUD;
 	assert.deepEqual(getConfigProblems(withoutKey), [
 		"MAILCHEAP_CLOUD is true, so OPENAI_MODERATION_API_KEY (or OPENAI_API_KEY) has to be set: the cloud bills through Stripe, sends its own emails through Resend and checks issues and who sends them through OpenAI.",
@@ -69,7 +69,7 @@ test("MailCheap Cloud doesn't start without an OpenAI key, which would let every
 	assert.deepEqual(getConfigProblems({ ...withoutKey, OPENAI_MODERATION_API_KEY: " " }).length, 1, "blank is missing");
 	assert.deepEqual(getConfigProblems({ ...withoutKey, OPENAI_API_KEY: "sk-x" }), [], "the content check's other name does too");
 	assert.deepEqual(getConfigProblems({ ...STRONG }), [], "a self-hosted server checks nothing without one, and starts");
-	return withEnv(withoutKey, () => assert.throws(register, /MailCheap can't start\. MAILCHEAP_CLOUD is true, so OPENAI_MODERATION_API_KEY \(or OPENAI_API_KEY\) has to be set/));
+	return withEnv(withoutKey, () => assert.throws(register, /mailcheap can't start\. MAILCHEAP_CLOUD is true, so OPENAI_MODERATION_API_KEY \(or OPENAI_API_KEY\) has to be set/));
 });
 
 test("the cloud refuses to start without Stripe or Resend, and its health check fails with the reason", async () => {

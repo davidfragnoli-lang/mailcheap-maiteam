@@ -333,7 +333,7 @@ test("a website in one mode for everyone has that palette alone, whatever the pa
 	assert.doesNotMatch(getThemeRules(dark, '[data-theme-scope="a1"]'), /\.dark/, "the dashboard's previews show it too");
 	const mailcheap = resolveTheme({ preset: "mailcheap", appearance: "dark" });
 	assert.equal(mailcheap.isDefault, false);
-	assert.match(getThemeStyleSheet(mailcheap), /^body\{--background:#0a0a0a;/, "MailCheap's own colors no longer follow the page");
+	assert.match(getThemeStyleSheet(mailcheap), /^body\{--background:#0a0a0a;/, "mailcheap's own colors no longer follow the page");
 	assert.doesNotMatch(getThemeStyleSheet(mailcheap), /--theme-font|--radius:/, "its fonts and corners stay the page's");
 });
 
@@ -351,7 +351,7 @@ test("emails in one mode for everyone are written in it, without dark colors, an
 	assert.equal(dark.button, "#6cc290");
 	assert.equal(dark.dark, null);
 	assert.equal(dark.scheme, "dark only");
-	assert.equal(getEmailTheme(resolveTheme({ appearance: "light" })).text, "#27272a", "MailCheap's own colors, as emails always had them");
+	assert.equal(getEmailTheme(resolveTheme({ appearance: "light" })).text, "#27272a", "mailcheap's own colors, as emails always had them");
 });
 
 test("link previews and cards take the mode everyone gets, and a card's address names its mode", () => {
@@ -364,7 +364,7 @@ test("link previews and cards take the mode everyone gets, and a card's address 
 	assert.equal(
 		getShareCardUrl({ slug: "notes", theme: { appearance: "dark" } }, issue, "https://app.test"),
 		"https://app.test/archive/notes/og?p=hello&m=dark",
-		"MailCheap's own colors, which name none, name the mode"
+		"mailcheap's own colors, which name none, name the mode"
 	);
 	assert.equal(
 		getShareCardUrl({ slug: "notes", theme: { preset: "midnight", appearance: "dark" } }, issue, "https://app.test"),
@@ -372,10 +372,10 @@ test("link previews and cards take the mode everyone gets, and a card's address 
 	);
 	const mailcheap = resolveTheme({ appearance: "dark" });
 	assert.equal(getShareCardColors(mailcheap).background, "#0a0a0a");
-	assert.match(getIssueBackground("hello", mailcheap), /hsl\(\d+, 30%, 13%\)/, "MailCheap's cards keep their tints, in dark");
+	assert.match(getIssueBackground("hello", mailcheap), /hsl\(\d+, 30%, 13%\)/, "mailcheap's cards keep their tints, in dark");
 });
 
-test("the dashboard's swatches paint each mode's colors, MailCheap's own being the dashboard's", () => {
+test("the dashboard's swatches paint each mode's colors, mailcheap's own being the dashboard's", () => {
 	assert.deepEqual(getSwatchColors(resolveTheme({ preset: "swiss" })), {
 		light: { background: "#ffffff", text: "#111111", accent: "#d92b16" },
 		dark: { background: "#0e0e0e", text: "#f2f2f2", accent: "#ff4a2e" },

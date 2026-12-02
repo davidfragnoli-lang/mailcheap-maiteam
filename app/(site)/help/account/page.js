@@ -40,7 +40,7 @@ export default function AccountPage() {
 					<p>
 						If you need a signed GDPR Article 28 agreement for your subscribers (with EU standard contractual clauses, module 2),
 						open the <LinkApp href="/account">Account page</LinkApp> and use Data processing agreement, or read it at{" "}
-						<a href="/dpa">mailcheap.ai/dpa</a>. Using MailCheap means you agree to it.
+						<a href="/dpa">mailcheap.ai/dpa</a>. Using mailcheap means you agree to it.
 					</p>
 				</>
 			)}

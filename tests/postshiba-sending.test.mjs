@@ -280,7 +280,7 @@ describe("PostShiba domains", () => {
 		const domain = await m.Domain.findOne({ accountId: owner.accountId, domain: "ps-owner.dev" }).lean();
 		const domainsBefore = fake.state.domains.size;
 		assert.deepEqual(await as(other, () => m.domains.addDomainAction(null, form({ domain: "ps-owner.dev" }))), {
-			error: "ps-owner.dev is used by another MailCheap account",
+			error: "ps-owner.dev is used by another mailcheap account",
 		});
 		assert.equal(fake.state.domains.size, domainsBefore, "PostShiba never heard of the second claim");
 		assert.deepEqual(await as(other, () => m.domains.checkDomainAction(String(domain._id))), { error: "Domain not found" });
@@ -558,7 +558,7 @@ describe("PostShiba sending", () => {
 		fake.fail({ method: "POST", path: /\/sends$/, status: 403, body: { error: "kyc_required", field: "to" } });
 		assert.match((await as(user, () => m.campaigns.sendTestCampaign(id))).error, /hasn't approved production sending/);
 		const toAdmins = platformEmails.slice(emailsBefore).filter(({ to }) => to.includes("admin@example.com"));
-		assert.deepEqual(toAdmins.map(({ subject }) => subject), ["[MailCheap] Action needed: PostShiba refuses MailCheap's sends"], "the campaign and the test are the same problem");
+		assert.deepEqual(toAdmins.map(({ subject }) => subject), ["[mailcheap] Action needed: PostShiba refuses mailcheap's sends"], "the campaign and the test are the same problem");
 		assert.match(toAdmins[0].text, new RegExp(`Account ${user.accountId}: PostShiba hasn't approved production sending yet \\(kyc_required\\)\\.\\nReaders' emails are refused until PostShiba approves the team\\.`));
 	});
 
@@ -601,18 +601,18 @@ describe("PostShiba sending", () => {
 			assert.deepEqual([campaign.status, campaign.pauseReason], ["paused", "PostShiba refused the account's SMTP credential (401)"]);
 			assert.equal(await m.Message.countDocuments({ accountId: user.accountId, campaignId: id, status: "queued" }), 1, "waits for the resume");
 			const told = platformEmails.slice(before.emails).map(({ to, subject, reply_to }) => [to.join(), subject, reply_to]);
-			assert.deepEqual(told, [["ps-refused-again@example.com", "[MailCheap] Campaign paused", "hello@mailcheap.ai"]], "its owner, not the admins, and a resume lifts it");
+			assert.deepEqual(told, [["ps-refused-again@example.com", "[mailcheap] Campaign paused", "hello@mailcheap.ai"]], "its owner, not the admins, and a resume lifts it");
 			assert.equal(telegramMessages.length, before.telegram);
 
 			fake.fail(REFUSED_LOGIN);
 			await as(other, () => m.campaigns.sendCampaign(otherId, {}));
 			await runNextJob();
 			const toAdmins = platformEmails.slice(before.emails).filter(({ to }) => to.includes("admin@example.com"));
-			assert.deepEqual(toAdmins.map(({ subject }) => subject), ["[MailCheap] Action needed: PostShiba refuses MailCheap's sends"]);
+			assert.deepEqual(toAdmins.map(({ subject }) => subject), ["[mailcheap] Action needed: PostShiba refuses mailcheap's sends"]);
 			assert.match(toAdmins[0].text, new RegExp(`It refused the logins of 2 accounts within the hour, account ${other.accountId} last`));
 			assert.deepEqual(
 				telegramMessages.slice(before.telegram).map(({ text }) => text.split("\n")[0]),
-				["<b>MailCheap</b> · PostShiba refuses MailCheap's sends"]
+				["<b>mailcheap</b> · PostShiba refuses mailcheap's sends"]
 			);
 			await runJobs();
 			assert.equal((await m.Campaign.findOne({ accountId: other.accountId, _id: otherId }).lean()).status, "sent");
@@ -634,12 +634,12 @@ describe("PostShiba sending", () => {
 
 			const emails = platformEmails.slice(before.emails);
 			const toOwner = emails.filter(({ to }) => to.includes("ps-suspended@example.com"));
-			assert.deepEqual(toOwner.map(({ subject }) => subject), ["[MailCheap] Campaign paused"]);
+			assert.deepEqual(toOwner.map(({ subject }) => subject), ["[mailcheap] Campaign paused"]);
 			assert.equal(toOwner[0].reply_to, "owner-help@example.com", "they can't lift it: their reply reaches an admin's own inbox");
 			const toAdmins = emails.filter(({ to }) => to.includes("admin@example.com"));
-			assert.deepEqual(toAdmins.map(({ subject }) => subject), ["[MailCheap] Action needed: A paying customer can't send"]);
+			assert.deepEqual(toAdmins.map(({ subject }) => subject), ["[mailcheap] Action needed: A paying customer can't send"]);
 			const telegram = telegramMessages.slice(before.telegram);
-			assert.deepEqual(telegram.map(({ text }) => text.split("\n")[0]), ["<b>MailCheap</b> · A paying customer can't send"]);
+			assert.deepEqual(telegram.map(({ text }) => text.split("\n")[0]), ["<b>mailcheap</b> · A paying customer can't send"]);
 			for (const text of [toAdmins[0].text, telegram[0].text]) {
 				assert.match(text, /ps-suspended \(ps-suspended\.dev, Starter plan\): PostShiba refuses its emails \(domain_suspended\)\. Its campaign paused with 2 emails waiting\./);
 				assert.match(text, /Nothing on their dashboard lifts it: ask PostShiba why, or lift it there\. The campaign goes on by itself once it's lifted\./);
@@ -667,7 +667,7 @@ describe("PostShiba sending", () => {
 			const alert = await m.Alert.findOne({ accountId: null, key: `customer-blocked:${user.newsletterId}` }).lean();
 			assert.equal(alert.count, 2);
 			const toAdmins = platformEmails.slice(before.emails).filter(({ to }) => to.includes("admin@example.com"));
-			assert.deepEqual(toAdmins.map(({ subject }) => subject), ["[MailCheap] Action needed: A paying customer can't send"], "once a day");
+			assert.deepEqual(toAdmins.map(({ subject }) => subject), ["[mailcheap] Action needed: A paying customer can't send"], "once a day");
 			assert.match(toAdmins[0].text, /ps-signups \(ps-signups\.dev, Starter plan\): PostShiba refuses its emails \(domain_suspended\)\. Its welcome emails fail\./);
 			assert.match(toAdmins[0].text, new RegExp(`/admin/newsletters/${user.newsletterId}`));
 			assert.equal(telegramMessages.length - before.telegram, 1);
@@ -883,7 +883,7 @@ describe("IP pools", () => {
 			assert.equal(alert.occurrences.length, 1, "the rest of the batch skipped the pool");
 			assert.deepEqual(
 				telegramMessages.slice(before.telegram).map(({ text }) => text.split("\n")[0]),
-				["<b>MailCheap</b> · PostShiba refused an IP pool"]
+				["<b>mailcheap</b> · PostShiba refused an IP pool"]
 			);
 		});
 		assert.deepEqual(poolHeaders(await sendIssue(user, "Third")), [null, null], "later issues stay off it");
@@ -1005,7 +1005,7 @@ describe("PostShiba blocks", () => {
 			assert.deepEqual(await as(admin, () => m.admin.blockAccountAction(String(user.accountId), "Review")), { ok: true });
 		});
 		const blocked = platformEmails.slice(emailsBefore).find(({ to }) => to.includes("ps-pause@example.com"));
-		assert.deepEqual([blocked.subject, blocked.reply_to], ["[MailCheap] Account blocked", "owner-help@example.com"], "its owner's reply reaches an admin's own inbox");
+		assert.deepEqual([blocked.subject, blocked.reply_to], ["[mailcheap] Account blocked", "owner-help@example.com"], "its owner's reply reaches an admin's own inbox");
 		const tenantId = user.account.postshiba.tenantId;
 		assert.equal(fake.state.tenants.get(tenantId).suspended, true);
 		assert.equal((await loadAccount(user)).postshiba.tenantStatus, "suspended");
@@ -1085,7 +1085,7 @@ describe("sends PostShiba held", () => {
 		assert.equal((await loadCampaign(user, held)).status, "sent", "the rest went out");
 
 		const toOwner = platformEmails.slice(emailsBefore).filter(({ to }) => to.includes("ps-lifted@example.com"));
-		assert.deepEqual(toOwner.map(({ subject }) => subject), ["[MailCheap] Sending from ps-lifted.dev is ready again"]);
+		assert.deepEqual(toOwner.map(({ subject }) => subject), ["[mailcheap] Sending from ps-lifted.dev is ready again"]);
 		assert.match(toOwner[0].text, /Thanks for your patience: the review is done, and “Held” goes on where it paused\./);
 		const { notifications } = await as(user, () => m.notifications.getNotifications());
 		const notification = notifications.find(({ kind }) => kind === "sending-resumed");
@@ -1113,7 +1113,7 @@ describe("sends PostShiba held", () => {
 			"the plan's own pause, whose notice offers the upgrade"
 		);
 		const toOwner = platformEmails.slice(emailsBefore).filter(({ to }) => to.includes("ps-cant-resume@example.com"));
-		assert.deepEqual(toOwner.map(({ subject }) => subject), ["[MailCheap] Campaign still paused"]);
+		assert.deepEqual(toOwner.map(({ subject }) => subject), ["[mailcheap] Campaign still paused"]);
 		assert.match(
 			toOwner[0].text,
 			/Sending from ps-cant-resume\.dev is ready again, but “Held” can't go on yet: this month's emails are used up\. Upgrade your plan to send the rest now, or resume it from its page once your emails reset/

@@ -169,7 +169,7 @@ describe("canceling a plan", () => {
 		const emails = platformEmails.slice(since.emails);
 		assert.deepEqual(
 			emails.map(({ subject }) => subject),
-			["[MailCheap] Your plan is canceled"],
+			["[mailcheap] Your plan is canceled"],
 			"no admin email"
 		);
 		assert.ok(String(emails[0].to).includes(user.email));
@@ -265,7 +265,7 @@ describe("canceling a plan", () => {
 		assert.equal((await account(user)).cancelAt, undefined);
 	});
 
-	test("a plan that never started, from when first plans waited for their first issue, or given by MailCheap has nothing to cancel here", async () => {
+	test("a plan that never started, from when first plans waited for their first issue, or given by mailcheap has nothing to cancel here", async () => {
 		const pending = await signIn("cancel-pending@example.com");
 		const until = new Date(Date.now() + 20 * DAY_MS);
 		await activate(pending, { subscriptionStatus: "trialing", pendingPlan: { since: new Date(), until }, cancelAt: until });
@@ -357,7 +357,7 @@ describe("what its owner hears", () => {
 		await m.applySubscription(await account(user), ended);
 		assert.deepEqual(
 			emailsTo(user, since).map(({ subject }) => subject),
-			["[MailCheap] Your plan is canceled", "[MailCheap] Your plan ended"],
+			["[mailcheap] Your plan is canceled", "[mailcheap] Your plan ended"],
 			"no reminder 2 days before it ends"
 		);
 	});
@@ -384,7 +384,7 @@ describe("what its owner hears", () => {
 		await m.cancellation.remindRenewals(later);
 		const renews = m.format.formatDate(user.account.currentPeriodEnd);
 		const emails = emailsTo(user, since);
-		assert.deepEqual(emails.map(({ subject }) => subject), [`[MailCheap] Your plan renews on ${renews}`]);
+		assert.deepEqual(emails.map(({ subject }) => subject), [`[mailcheap] Your plan renews on ${renews}`]);
 		assert.ok(emails[0].text.includes("$19") && emails[0].text.includes("Cancel plan"), emails[0].text);
 	});
 });

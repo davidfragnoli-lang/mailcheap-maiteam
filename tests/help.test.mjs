@@ -262,7 +262,7 @@ test("the help center, the docs, the API and the dashboard's own words never say
 });
 
 // How soon a person at MailCheap replies is one number (lib/review-reply.js): no page, email or API description has its own.
-test("every reply time a person at MailCheap promises comes from REVIEW_REPLY_HOURS", async () => {
+test("every reply time a person at mailcheap promises comes from REVIEW_REPLY_HOURS", async () => {
 	const { REVIEW_REPLY, REVIEW_REPLY_HOURS } = await import("../lib/review-reply.js");
 	const listFiles = async (dir) =>
 		(await readdir(join(ROOT, dir), { recursive: true })).filter((name) => /\.(m?js|jsx)$/.test(name)).map((name) => join(dir, name));

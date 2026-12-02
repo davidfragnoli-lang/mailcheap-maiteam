@@ -34,8 +34,8 @@ export default function DeliverabilityPage() {
 				Some inboxes, like Gmail and Mail.ru, refuse an email they read as unwanted, which mostly happens when many readers on a
 				list never signed up for it: a list whose readers signed up for your newsletter almost never gets one. The contact stays
 				as it is, and a refusal from a mailbox provider like these counts toward the levels below, and never blocks your account.
-				Refusals about MailCheap&apos;s own sending servers, or that an inbox gives many senders at once, never count against you:
-				MailCheap takes care of those.
+				Refusals about mailcheap&apos;s own sending servers, or that an inbox gives many senders at once, never count against you:
+				mailcheap takes care of those.
 			</p>
 
 			<h2 id="pauses">When a send pauses</h2>
@@ -51,7 +51,7 @@ export default function DeliverabilityPage() {
 			<p>
 				When more than {formatPercent(hold.refusalRate)} of its emails are refused (at least {hold.minRefusals}),{" "}
 				{isCloud()
-					? `a person at MailCheap takes a look before the rest goes out instead, even when it paused already, and we typically reply within ${REVIEW_REPLY_HOURS} hours.`
+					? `a person at mailcheap takes a look before the rest goes out instead, even when it paused already, and we typically reply within ${REVIEW_REPLY_HOURS} hours.`
 					: "an admin of this server takes a look before the rest goes out instead, even when it paused already, and lets it go on from the admin page."}{" "}
 				The campaign&apos;s page says it&apos;s in review, and you get an email.
 				{isCloud() && (
@@ -91,7 +91,7 @@ export default function DeliverabilityPage() {
 				A form on a website takes whatever address someone types in, and a script can fill it in with strangers&apos; addresses. So
 				complaints and spam traps from people who signed up through your form in the last {formatCount(LIMITS.signupDays, "day")} only
 				pause your send, never block your account: check your form&apos;s latest signups, then resume. If many more come after
-				that, a person at MailCheap takes a look before the rest of it goes out.
+				that, a person at mailcheap takes a look before the rest of it goes out.
 			</p>
 			<p>
 				A blocked account stops everything: every newsletter&apos;s sends, welcome and confirmation emails, imports, new contacts and
@@ -120,7 +120,7 @@ export default function DeliverabilityPage() {
 
 			<h2 id="inbox">Reaching the inbox</h2>
 			<p>
-				Every email MailCheap sends goes out from a verified domain, signed so inboxes can check it comes from you, and MailCheap
+				Every email mailcheap sends goes out from a verified domain, signed so inboxes can check it comes from you, and mailcheap
 				keeps your list healthy for you: an address that bounces or a reader who marks an email as spam never gets another one, and
 				new contacts get your first issue in steps. Your readers&apos; inboxes then learn from how they treat your issues, like the
 				ones they open and reply to. A few things help them along:
