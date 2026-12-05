@@ -114,9 +114,20 @@ describe("banner look: the email", () => {
 		const after = html.indexOf("If you didn&#39;t ask for this");
 		assert.ok(button > 0 && button < shot && shot < after, "button, picture, then the rest");
 		const row = html.slice(html.lastIndexOf("<tr>", shot), html.indexOf("</tr>", shot) + 5);
-		assert.match(row, /^<tr><td bgcolor="#1b1b1b" style="background:#1b1b1b;font-size:0;line-height:0;"><img src="[^"]+" width="600" height="400" alt="fortuna with an example household &amp; a phone\." style="display:block;width:100%;max-width:600px;height:auto;border:0;background:#1b1b1b;/);
+		assert.match(row, /^<tr><td bgcolor="#1b1b1b" style="background:#1b1b1b;font-size:0;line-height:0;"><img src="[^"]+" width="600" alt="fortuna with an example household &amp; a phone\." style="display:block;width:100%;max-width:600px;height:auto;border:0;background:#1b1b1b;/);
 		assert.ok(!html.includes("data-bleed"), "the marker does not reach the reader");
 		assert.equal(html.match(/<img\b/g).length, 2);
+	});
+
+	test("P22: pictures off, the content picture shrinks to its alt line (no height attribute), the banner keeps its band", () => {
+		const shot = html.slice(html.lastIndexOf("<img", html.indexOf(`src="${SHOT}"`)), html.indexOf(">", html.indexOf(`src="${SHOT}"`)) + 1);
+		assert.ok(!/\sheight="/.test(shot), "a height attribute makes Gmail keep a 600 x 400 empty block when pictures are off");
+		assert.match(shot, / width="600" /);
+		assert.match(shot, /height:auto;/);
+		assert.match(shot, /color:#ffffff;font:14px\/1\.4 [^;"]+;text-align:center;"/);
+		assert.match(html, /<img src="https:\/\/fortuna\.maiteam\.ch\/mail\/fortuna-mail-banner-1200x300\.v1\.jpg" width="600" height="150" alt="fortuna"/);
+		const { html: tall } = render(MARKDOWN.replace('height="400"', 'height="900"'), readLookInput(LOOK));
+		assert.equal(tall, html, "the height the content writes is not used");
 	});
 
 	test("the footer sits centred on the page under the card", () => {
