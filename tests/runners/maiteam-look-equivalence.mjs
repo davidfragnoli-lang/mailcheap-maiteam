@@ -7,7 +7,7 @@
 // upstream's lib/ at the upstream commit this pin is merged with (--base, default 8eaae67) into a temporary directory
 // with this checkout's node_modules linked, renders every case of tests/helpers/maiteam-look-cases.mjs through them and
 // through the port, and prints a JSON report:
-//   - every look but the default one: the old fork's bytes;
+//   - every look but the default one: the old fork's bytes, apart from P24's Outlook.com dark hooks (withOutlookLabel);
 //   - the default look: upstream's email without a look, apart from the old default's ink fill on a <a data-button>;
 //   - no look, with upstream's own presets: upstream's bytes;
 //   - no look, with the maiteam presets (P3), which upstream doesn't have: reported, recorded as rendered.
@@ -34,6 +34,16 @@ const shouldWriteFixture = args.includes("--write-fixture");
 const BASE_COMMIT = args.includes("--base") ? args[args.indexOf("--base") + 1] : "8eaae67";
 // The default look's one change to upstream's email: a marked button gets the ink fill.
 const withUpstreamButtons = (html) => html.replace(/<a class="button" style="[^"]*" href="([^"]*)">([^<]*)<\/a>/g, '<a href="$1" data-button>$2</a>');
+// P24 (QI-29155): the one departure from the old fork's bytes, in Outlook.com's dark hooks only. Outlook draws its own
+// fill under the button, so the [data-ogsc] label is the light one written inline on the button, the [data-ogsb] button
+// fill goes, and `body` leaves the [data-ogsb] page rule (Outlook reads it as `div`).
+const withOutlookLabel = (html) => {
+	const label = html.match(/<a class="button" style="[^"]*?;color:(#[0-9a-f]{3,8});/i)?.[1];
+	return html
+		.replace(/(\[data-ogsc\] \.body a\.button \{ color: )#[0-9a-f]{3,8}( !important; \})/i, (match, start, end) => `${start}${label}${end}`)
+		.replace("[data-ogsb] body, [data-ogsb] .page {", "[data-ogsb] .page {")
+		.replace(/\n\[data-ogsb\] \.body a\.button \{ background: #[0-9a-f]{3,8} !important; \}/i, "");
+};
 
 function extract(repo, commit, paths, into) {
 	mkdirSync(into, { recursive: true });
@@ -70,7 +80,8 @@ try {
 	const newRender = (await import(pathToFileURL(join(ROOT, "lib/render-email.js")).href)).renderEmail;
 
 	const lookResults = listCases().map((testCase) => {
-		const before = oldRender(oldArguments(testCase));
+		const old = oldRender(oldArguments(testCase));
+		const before = { ...old, html: withOutlookLabel(old.html) };
 		const after = newRender(newArguments(testCase));
 		return { ...compare(testCase.id, before, after), hashes: { html: sha256(before.html), text: sha256(before.text) } };
 	});
@@ -121,7 +132,7 @@ try {
 	if (shouldWriteFixture) {
 		mkdirSync(join(ROOT, "tests/fixtures"), { recursive: true });
 		const fixture = {
-			about: `sha256 per case: the old fork's output (${OLD_COMMIT}) for each look; the port's for the default look (upstream ${BASE_COMMIT}'s email apart from the button fill) and for the maiteam presets without a look; upstream's (${BASE_COMMIT}) for every other case without a look. Written by tests/runners/maiteam-look-equivalence.mjs --write-fixture`,
+			about: `sha256 per case: the old fork's output (${OLD_COMMIT}) for each look, with P24's Outlook.com label; the port's for the default look (upstream ${BASE_COMMIT}'s email apart from the button fill) and for the maiteam presets without a look; upstream's (${BASE_COMMIT}) for every other case without a look. Written by tests/runners/maiteam-look-equivalence.mjs --write-fixture`,
 			looks: Object.fromEntries([...lookResults, ...defaultResults].map(({ id, hashes }) => [id, hashes])),
 			upstream: Object.fromEntries([...upstreamResults, ...presetResults].map(({ id, hashes }) => [id, hashes])),
 		};

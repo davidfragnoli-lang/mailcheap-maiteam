@@ -358,6 +358,26 @@ test("maiteam product mail takes the product's slot for links and the button, li
 	assert.equal(BUTTON_LABEL_MINIMUM, 4.2);
 });
 
+// P24 (QI-29155, 8 Dec 2026): Outlook.com's dark theme writes its own darker fill on the button, inline and !important, so
+// the [data-ogsc] dark label drew #141412 on it: about 2.5:1 on the company, quote-to-invoice and fortuna looks alike.
+test("in Outlook.com's dark mode a plain or card look's button keeps its light label on Outlook's fill", () => {
+	for (const product of ["company", "quote-to-invoice", "fortuna"]) {
+		for (const layout of ["plain", "card"]) {
+			const look = { ...maiteam(product), layout };
+			const { light, dark } = resolveTheme(look);
+			const { html } = renderEmail({ ...welcome, markdown: welcome.markdown + cta(), newsletter: { ...newsletter, theme: { look } } });
+			const outlook = html.slice(html.indexOf("[data-ogsc]"), html.indexOf("</style>"));
+			const name = `${product} ${layout}`;
+			assert.ok(outlook.includes(`[data-ogsc] .body a.button { color: ${light.buttonText} !important; }`), `${name}: the light label`);
+			assert.ok(!outlook.includes(`[data-ogsc] .body a.button { color: ${dark.buttonText} !important; }`), `${name}: the dark label rule is gone`);
+			assert.ok(!/\[data-ogsb\][^{]*a\.button/.test(outlook), `${name}: no fill Outlook's inline one would beat`);
+			assert.ok(!/\[data-ogsb\] body\b/.test(outlook), `${name}: Outlook reads \`body\` as \`div\``);
+			assert.ok(outlook.includes(`[data-ogsb] .page { background: ${dark.page} !important; }`), `${name}: the page rule stays`);
+			assert.ok(html.includes(`.body a.button { background: ${dark.button} !important; color: ${dark.buttonText} !important; }`), `${name}: other clients keep the dark button`);
+		}
+	}
+});
+
 test("the product comes only from the saved look, and a look from before products is company mail", () => {
 	const body = `${welcome.markdown}\n\nfortuna and quote-to-invoice are maiteam products.${cta()}`;
 	const company = renderEmail({ ...welcome, markdown: body, newsletter: { ...newsletter, theme: { look: maiteam("company") } } });

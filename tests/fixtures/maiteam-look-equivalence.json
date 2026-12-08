@@ -1,12 +1,12 @@
 {
-	"about": "sha256 per case: the old fork's output (7bdd14c) for each look; the port's for the default look (upstream 8eaae67's email apart from the button fill) and for the maiteam presets without a look; upstream's (8eaae67) for every other case without a look. Written by tests/runners/maiteam-look-equivalence.mjs --write-fixture",
+	"about": "sha256 per case: the old fork's output (7bdd14c) for each look, with P24's Outlook.com label; the port's for the default look (upstream 8eaae67's email apart from the button fill) and for the maiteam presets without a look; upstream's (8eaae67) for every other case without a look. Written by tests/runners/maiteam-look-equivalence.mjs --write-fixture",
 	"looks": {
 		"landing/markdown": {
-			"html": "80904ba5f87ffd78c1a2de0adf2a0f4e22ef0d6e556e5f3f02c1a9bedaa06d03",
+			"html": "88b384b44b22a25231e4fd437f2182fe11547ca37a61cbe4e6b21b632b3d3619",
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"landing/markdown-web-url": {
-			"html": "4004c53ac61bc4ba2fa0fdb0a623d18164bdcbb3ad197600c6c650219f7dd668",
+			"html": "3cd8ae8578c40e683198e5ba156d46d60685450304393ba693d4c2e6fd6f753f",
 			"text": "8c3378f6dd8e086cce52168d66e03f29c832d49f378d5cb918d57828b27485cf"
 		},
 		"landing/markdown-dark-preview": {
@@ -14,11 +14,11 @@
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"landing/markdown-web-version": {
-			"html": "328b239b8cca820affe6659467cb07028077e4d55b1e17802aa3b4aab940d8b9",
+			"html": "152313053b4a1bb8448b775125347191b4d5868cd41202d25e14373cee4544a5",
 			"text": "db39b2094b7a230c5e253fec85da82fe556c12575ff383d556e42d331f5110fc"
 		},
 		"landing/rich": {
-			"html": "74026fee7f9d64c0d6abdee8b80706f6f6a169b98c3a0dab58c5e461a651c306",
+			"html": "8fbd9ddb7ab87a2ec5af799be92dd72a5c4078e1a0ed57ab83acac21ba2be1e2",
 			"text": "b3c23916372888b849ec18594e8bc2c2b125dabeb1fa426a96e4b628d3257473"
 		},
 		"landing-light-only/markdown": {
@@ -46,11 +46,11 @@
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"landing-edited/markdown": {
-			"html": "15b1a8b9e49adb03cf9740e88e982cff8248e1437dd6e4d223e49b3be7a6d837",
+			"html": "1388b4afbbd3ef5305fe6db3c581d373b6ed005d13553b3fc8351fb6a0c3a39c",
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"landing-edited/markdown-web-url": {
-			"html": "a70e9f79ac06cadc77bf8e8d74ea31192c42de34b03783d491b07dc8f12ae23b",
+			"html": "d34c7a8b8cb59afff55a14ec9c4163ec20f7526f6a8c7e1071a9d25d5a6e927e",
 			"text": "8c3378f6dd8e086cce52168d66e03f29c832d49f378d5cb918d57828b27485cf"
 		},
 		"landing-edited/markdown-dark-preview": {
@@ -58,23 +58,23 @@
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"landing-edited/markdown-web-version": {
-			"html": "da517d4050317a64969c9144f8fdf5907238b1c727ba7220d4ebfc316a8d97bc",
+			"html": "8914e900d5dfbf6eb803ab58aa1590ae7073d4e40d057b588ff3e26fbb99b202",
 			"text": "db39b2094b7a230c5e253fec85da82fe556c12575ff383d556e42d331f5110fc"
 		},
 		"landing-edited/rich": {
-			"html": "7990810cb050a8746aa29047d0052d852ad646eb6b1846e244e459f3bc470deb",
+			"html": "a50fd6654ad8b1af900ba01da23e61247cb1580bf533428a18d57bcc90e38a81",
 			"text": "b3c23916372888b849ec18594e8bc2c2b125dabeb1fa426a96e4b628d3257473"
 		},
 		"landing-edited/issue-over-landing": {
-			"html": "15b1a8b9e49adb03cf9740e88e982cff8248e1437dd6e4d223e49b3be7a6d837",
+			"html": "1388b4afbbd3ef5305fe6db3c581d373b6ed005d13553b3fc8351fb6a0c3a39c",
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"letter/markdown": {
-			"html": "e2ebb26910aca1f5c21408e1557f62dabf87428a7bcfde4f158b8107e315bcdf",
+			"html": "e0b2aca3092e3224b63a6c0428c79407e441b33d3bc6ff7e957286e22a4cbf9d",
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"letter/markdown-web-url": {
-			"html": "e9de4fb0db1b75ca2e1e79314d5aa160b81dd39620a6934705987c7fc1877339",
+			"html": "de54af3259b9b6c6a34fe917843072e0a5a4e555953914f81b9acb700f0e2389",
 			"text": "8c3378f6dd8e086cce52168d66e03f29c832d49f378d5cb918d57828b27485cf"
 		},
 		"letter/markdown-dark-preview": {
@@ -82,23 +82,23 @@
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"letter/markdown-web-version": {
-			"html": "8d07e59034c1f56df54c2beb8a03be439c97bab7be994c727e28d15af9fa2c16",
+			"html": "a8e52a58b408abcede2cb8eb5a53682603c3ca263e403adb87464596562d3a20",
 			"text": "db39b2094b7a230c5e253fec85da82fe556c12575ff383d556e42d331f5110fc"
 		},
 		"letter/rich": {
-			"html": "a11857130d987a893451312b32d34577c24baa6f392f382a5918ef1bea908132",
+			"html": "1c89a64931ebd67406f5cc68d6afe54dee99535b5183327fdf9e0cbba612bf9f",
 			"text": "b3c23916372888b849ec18594e8bc2c2b125dabeb1fa426a96e4b628d3257473"
 		},
 		"letter/issue-over-landing": {
-			"html": "e2ebb26910aca1f5c21408e1557f62dabf87428a7bcfde4f158b8107e315bcdf",
+			"html": "e0b2aca3092e3224b63a6c0428c79407e441b33d3bc6ff7e957286e22a4cbf9d",
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"letter-wordmark-card/markdown": {
-			"html": "2fa64da9a4566ac54cb6e27d13511fbf8a9f04c662f5f5f8212f547691db1bde",
+			"html": "6658236002b12b524709b3192000dfda1f281d074a413514ac9580d911b2292b",
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"letter-wordmark-card/markdown-web-url": {
-			"html": "8ec028d37ecb56bb366b71f78df53f6c0ad0a5ddb484e84b0014697bb9d10e28",
+			"html": "30273fc5d68f75d1780445730ca83c8cd6321de381df9ab87909194da92fe425",
 			"text": "8c3378f6dd8e086cce52168d66e03f29c832d49f378d5cb918d57828b27485cf"
 		},
 		"letter-wordmark-card/markdown-dark-preview": {
@@ -106,23 +106,23 @@
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"letter-wordmark-card/markdown-web-version": {
-			"html": "6673de73cf533497fbc5fff3843dd0fc37b3d4b46e32724911143b3952f8e810",
+			"html": "cf6f77d6afe9078684d96d71ff308595af66df2c03a3acfcb84992a32c9b0c10",
 			"text": "db39b2094b7a230c5e253fec85da82fe556c12575ff383d556e42d331f5110fc"
 		},
 		"letter-wordmark-card/rich": {
-			"html": "ad45390b5e3fe89f1a56c3eecc0612f0e5716ad7e744e47a18fafca3b0e85793",
+			"html": "4306e7a24a904bcba4cffcdfb914fea9bdde76081173cdc6fafce03942341a06",
 			"text": "b3c23916372888b849ec18594e8bc2c2b125dabeb1fa426a96e4b628d3257473"
 		},
 		"letter-wordmark-card/issue-over-landing": {
-			"html": "2fa64da9a4566ac54cb6e27d13511fbf8a9f04c662f5f5f8212f547691db1bde",
+			"html": "6658236002b12b524709b3192000dfda1f281d074a413514ac9580d911b2292b",
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"maiteam-company/markdown": {
-			"html": "306cbbd1a01be9c768ec5ab4d9ec7e9425696a402c098575133effecb0e3b97b",
+			"html": "3f5dd966158f64a173cda7518912fddb4ab25fb66012da4d045c233a67c656db",
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"maiteam-company/markdown-web-url": {
-			"html": "8cc6339feb31c9b540f1a41695b1e3465d533293c5cf7b0ba2e0d8dc9731f1da",
+			"html": "cb2cd0f597d6e4e6921f80fe6a4313d16758fc7e60dbde2756f0c56440e0e78c",
 			"text": "8c3378f6dd8e086cce52168d66e03f29c832d49f378d5cb918d57828b27485cf"
 		},
 		"maiteam-company/markdown-dark-preview": {
@@ -130,23 +130,23 @@
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"maiteam-company/markdown-web-version": {
-			"html": "0834274248cc1e8ef50597277b85d53d8461afe33a8de3eab58b88d87548193a",
+			"html": "7d8e5ebffa78eafacf30933cc6f790806796224231fc8731317a7ef20d742527",
 			"text": "db39b2094b7a230c5e253fec85da82fe556c12575ff383d556e42d331f5110fc"
 		},
 		"maiteam-company/rich": {
-			"html": "5cf813f159a54ce0691c25fbe14d28f02e691e518f8cae9deaf2c8f96abef5a8",
+			"html": "5a16a000ed7fa71d335ca757e7960909ce4ac2dfb91641dd52acdb620ea5d832",
 			"text": "b3c23916372888b849ec18594e8bc2c2b125dabeb1fa426a96e4b628d3257473"
 		},
 		"maiteam-company/issue-over-landing": {
-			"html": "306cbbd1a01be9c768ec5ab4d9ec7e9425696a402c098575133effecb0e3b97b",
+			"html": "3f5dd966158f64a173cda7518912fddb4ab25fb66012da4d045c233a67c656db",
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"maiteam-fortuna/markdown": {
-			"html": "cf3a07c0ca53954da1f012e6a400427e03f6faf7021df1d644a6ad756d1f4bbe",
+			"html": "e46dbd85c539b4b1175d2f2aab224638600bd5fdd52edffefea3abd02a0ac2e5",
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"maiteam-fortuna/markdown-web-url": {
-			"html": "c3ac6fb209b8b281812087900d79b2bf124697f1c0d39507efafcb4bf0d23f4c",
+			"html": "80d0f5d5f815fb7a23ac2e2872859f3654a76c23d0bb86b64b25ecd3790cfbbb",
 			"text": "8c3378f6dd8e086cce52168d66e03f29c832d49f378d5cb918d57828b27485cf"
 		},
 		"maiteam-fortuna/markdown-dark-preview": {
@@ -154,23 +154,23 @@
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"maiteam-fortuna/markdown-web-version": {
-			"html": "260acd6fc9b67dbbdab472d25726963e52e9a42cbb669c66e9cf3b4a177cfdce",
+			"html": "4a2915c1a19342c3aef882841da13be97f16e15555183a9c8e6426f2bd805a2c",
 			"text": "db39b2094b7a230c5e253fec85da82fe556c12575ff383d556e42d331f5110fc"
 		},
 		"maiteam-fortuna/rich": {
-			"html": "f7b559ef8860050f9be28765258a3c2c02c8904003546986106a72e4bc768212",
+			"html": "0b617d2afb2be7bc25eeb00c10ad0a721ac13081efc49028583a88b5f28cf3e2",
 			"text": "b3c23916372888b849ec18594e8bc2c2b125dabeb1fa426a96e4b628d3257473"
 		},
 		"maiteam-fortuna/issue-over-landing": {
-			"html": "cf3a07c0ca53954da1f012e6a400427e03f6faf7021df1d644a6ad756d1f4bbe",
+			"html": "e46dbd85c539b4b1175d2f2aab224638600bd5fdd52edffefea3abd02a0ac2e5",
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"maiteam-quote-to-invoice/markdown": {
-			"html": "15e14a5ccd339874d146a3e087bff0c334cf9bdf070d1088e418e784837a5e5b",
+			"html": "5a3c4413b73ea8ac7c814eb1fb72dc280c8b08020ce7ab758c850cb1d4134d17",
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"maiteam-quote-to-invoice/markdown-web-url": {
-			"html": "8a60f994f46bb17cfa210974a243a614ddf8f0e930836caf3ff3ed31fdb151f5",
+			"html": "7dff0498a0951af25121a032a019be3cee67ec307dc654370dcaedb2850b5e7f",
 			"text": "8c3378f6dd8e086cce52168d66e03f29c832d49f378d5cb918d57828b27485cf"
 		},
 		"maiteam-quote-to-invoice/markdown-dark-preview": {
@@ -178,23 +178,23 @@
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"maiteam-quote-to-invoice/markdown-web-version": {
-			"html": "21ca4e23e9ea430a9c669988659b16aca0cd4f76ecf28be149254bdafe25ca21",
+			"html": "7d5ebc770aaab93fb5d1538395cae5f471ae905934a7438edec6096fdc021597",
 			"text": "db39b2094b7a230c5e253fec85da82fe556c12575ff383d556e42d331f5110fc"
 		},
 		"maiteam-quote-to-invoice/rich": {
-			"html": "97fd7ec8f78f58864556c4400c163d4f61589fcb183e0ea20ba61bcf17e4dbb9",
+			"html": "0c903296b5ec740beb6f7e41cf54437026c70ec4e0eec260550406a204c70370",
 			"text": "b3c23916372888b849ec18594e8bc2c2b125dabeb1fa426a96e4b628d3257473"
 		},
 		"maiteam-quote-to-invoice/issue-over-landing": {
-			"html": "15e14a5ccd339874d146a3e087bff0c334cf9bdf070d1088e418e784837a5e5b",
+			"html": "5a3c4413b73ea8ac7c814eb1fb72dc280c8b08020ce7ab758c850cb1d4134d17",
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"maiteam-legacy-petrol/markdown": {
-			"html": "306cbbd1a01be9c768ec5ab4d9ec7e9425696a402c098575133effecb0e3b97b",
+			"html": "3f5dd966158f64a173cda7518912fddb4ab25fb66012da4d045c233a67c656db",
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"maiteam-legacy-petrol/markdown-web-url": {
-			"html": "8cc6339feb31c9b540f1a41695b1e3465d533293c5cf7b0ba2e0d8dc9731f1da",
+			"html": "cb2cd0f597d6e4e6921f80fe6a4313d16758fc7e60dbde2756f0c56440e0e78c",
 			"text": "8c3378f6dd8e086cce52168d66e03f29c832d49f378d5cb918d57828b27485cf"
 		},
 		"maiteam-legacy-petrol/markdown-dark-preview": {
@@ -202,15 +202,15 @@
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"maiteam-legacy-petrol/markdown-web-version": {
-			"html": "0834274248cc1e8ef50597277b85d53d8461afe33a8de3eab58b88d87548193a",
+			"html": "7d8e5ebffa78eafacf30933cc6f790806796224231fc8731317a7ef20d742527",
 			"text": "db39b2094b7a230c5e253fec85da82fe556c12575ff383d556e42d331f5110fc"
 		},
 		"maiteam-legacy-petrol/rich": {
-			"html": "5cf813f159a54ce0691c25fbe14d28f02e691e518f8cae9deaf2c8f96abef5a8",
+			"html": "5a16a000ed7fa71d335ca757e7960909ce4ac2dfb91641dd52acdb620ea5d832",
 			"text": "b3c23916372888b849ec18594e8bc2c2b125dabeb1fa426a96e4b628d3257473"
 		},
 		"maiteam-legacy-petrol/issue-over-landing": {
-			"html": "306cbbd1a01be9c768ec5ab4d9ec7e9425696a402c098575133effecb0e3b97b",
+			"html": "3f5dd966158f64a173cda7518912fddb4ab25fb66012da4d045c233a67c656db",
 			"text": "ff8341199544b26bc708912adbb687d898b1772151a4f19c3c4a2c92adcdd0b9"
 		},
 		"default-verdana/markdown": {
