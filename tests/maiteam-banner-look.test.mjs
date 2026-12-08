@@ -108,6 +108,16 @@ describe("banner look: the email", () => {
 		assert.ok(html.includes(".body a.button { background: #ae9cd2 !important; color: #141412 !important; }"));
 	});
 
+	// P23 (QI-29028 QA, 8 Dec 2026): Outlook.com's dark theme drew the label #141412 on its own darker malva (2.5:1) and
+	// the button's row black.
+	test("in Outlook.com's dark mode the button keeps Outlook's fill and its white label, on the card", () => {
+		const outlook = html.slice(html.indexOf("[data-ogsc]"), html.indexOf("</style>"));
+		assert.ok(outlook.includes("[data-ogsc] .body a.button { color: #ffffff !important; }"), "the light label, over the link colour");
+		assert.ok(!/\[data-ogsb\][^{]*(a\.button|button-cell)/.test(outlook), "no fill Outlook's inline one would beat");
+		assert.ok(!/\[data-ogsb\] body\b/.test(outlook), "Outlook reads `body` as `div`");
+		assert.ok(outlook.includes("[data-ogsb] .page { background: #141412 !important; }"));
+	});
+
 	test("the content's picture is its own edge-to-edge row after the button, with what follows under it", () => {
 		const button = html.indexOf("Confirm my email</a>");
 		const shot = html.indexOf(`src="${SHOT}"`);
