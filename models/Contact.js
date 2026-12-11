@@ -75,6 +75,9 @@ const contactSchema = new mongoose.Schema(
 					consent: { type: Boolean },
 					source: { type: String },
 					reason: { type: String },
+					// maiteam (PATCHES.md P6, r13 QA): the sequence email the provider's unsubscribe named, recorded with the move so
+					// the event's retry can still credit that email (lib/maiteam/sequence-delivery.js findProviderUnsubscribe).
+					messageId: { type: mongoose.Schema.Types.ObjectId },
 				},
 			],
 			default: undefined,

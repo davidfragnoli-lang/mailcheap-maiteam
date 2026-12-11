@@ -116,6 +116,21 @@ function failNextCall(model, method, label) {
 	return restore;
 }
 
+// The next call of model[method] whose arguments match fails as a lost write would; every other call works.
+function failNextMatching(model, method, matches, label) {
+	const own = Object.hasOwn(model, method);
+	const original = model[method];
+	const restore = () => (own ? (model[method] = original) : delete model[method]);
+	model[method] = function (...args) {
+		if (!matches(...args)) return original.apply(this, args);
+		restore();
+		throw new Error(label);
+	};
+	return restore;
+}
+
+const contactOf = (user, contact) => m.Contact.findOne({ accountId: user.accountId, _id: contact._id }).lean();
+
 async function clickUnsubscribe(contact) {
 	const token = m.unsubscribe.createUnsubscribeToken({ contactId: contact._id, newsletterId: contact.newsletterId });
 	const response = await m.unsubscribeRoute.POST(new Request(`http://localhost:3000/api/unsubscribe?token=${token}`, { method: "POST" }));
@@ -288,6 +303,65 @@ describe("a sequence's unsubscribes (P6, r13)", () => {
 		assert.equal(paused.status, "paused");
 		assert.match(paused.pauseReason, /^Unsubscribe rate of 100\.00% on this sequence \(limit 2\.00%\)\./);
 		assert.equal(paused.stats.unsubscribed, 20, "the retry counts the reader once");
+	});
+
+	test("the provider's unsubscribe: a failed mark is put right by the retry, from the move this event made, once", async () => {
+		const user = await customer("unsub-mark-fails");
+		const [reader] = await readersOfSequence(user, "marked", ["reader@unsub-mark-fails.example.org"]);
+		const event = providerEvent(user, reader);
+
+		const isMark = (filter, update) => String(filter?._id) === String(reader.message._id) && update?.$min?.unsubscribedAt;
+		const restore = failNextMatching(m.Message, "updateOne", isMark, "lost mark write");
+		try {
+			await assert.rejects(m.events.handleEmailEvent(event), /lost mark write/);
+		} finally {
+			restore();
+		}
+		// The move happened and names the email it came from; the mark and everything after it were lost.
+		const moved = await contactOf(user, reader.contact);
+		assert.equal(moved.status, "unsubscribed");
+		const change = moved.statusChanges.at(-1);
+		assert.deepEqual([change.to, change.via, String(change.messageId)], ["unsubscribed", "provider", String(reader.message._id)]);
+		assert.equal((await messageOf(user, reader.message._id)).unsubscribedAt, undefined);
+		assert.equal((await sequenceOf(user, "marked")).stats.unsubscribed, 0);
+
+		// The provider delivers the event again: the contact has already moved, and this event's move is the one recorded,
+		// so the email is marked at the time of the move, the series ends and the count is put right.
+		await m.events.handleEmailEvent(event);
+		assert.equal((await messageOf(user, reader.message._id)).unsubscribedAt?.getTime(), change.at.getTime());
+		assert.equal(await enrollmentStatus(user, reader.contact), "cancelled");
+		assert.equal((await sequenceOf(user, "marked")).stats.unsubscribed, 1);
+		// And again: still one reader, one change.
+		await m.events.handleEmailEvent(event);
+		assert.equal((await sequenceOf(user, "marked")).stats.unsubscribed, 1);
+		assert.equal((await contactOf(user, reader.contact)).statusChanges.filter(({ to }) => to === "unsubscribed").length, 1);
+	});
+
+	test("the provider's event for a reader's other sequence email, after they left from the first, isn't credited", async () => {
+		const user = await customer("unsub-other-step");
+		const [reader] = await readersOfSequence(user, "left-from", ["reader@unsub-other-step.example.org"]);
+		const created = await callApi("POST", "/api/v1/sequences", {
+			key: user.key,
+			body: { status: "active", name: "other", slug: "other", steps: [{ delayDays: 0, subject: "other 1", previewText: "other 1", markdown: "other body" }] },
+		});
+		assert.equal(created.status, 201, JSON.stringify(created.body));
+		const other = await sequenceOf(user, "other");
+		const otherId = await otherEmail(user, reader.contact, "sequence", {
+			sentAt: new Date(Date.now() - 60_000),
+			sequenceId: other._id,
+			enrollmentId: new m.Message.base.Types.ObjectId(),
+			stepPosition: 1,
+		});
+
+		await m.events.handleEmailEvent(providerEvent(user, reader));
+		assert.ok((await messageOf(user, reader.message._id)).unsubscribedAt);
+		assert.equal((await sequenceOf(user, "left-from")).stats.unsubscribed, 1);
+
+		// The provider names the other email later: the reader had already left, from the first one.
+		await m.events.handleEmailEvent(providerEvent(user, { contact: reader.contact, message: { _id: otherId } }));
+		assert.equal((await messageOf(user, otherId)).unsubscribedAt, undefined);
+		assert.equal((await sequenceOf(user, "other")).stats.unsubscribed ?? 0, 0);
+		assert.equal((await sequenceOf(user, "left-from")).stats.unsubscribed, 1);
 	});
 
 	test("a reader who left through another email first isn't credited again by the provider's event for a sequence email", async () => {
