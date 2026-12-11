@@ -338,6 +338,71 @@ describe("maiteam welcome sequences", () => {
 		}
 	});
 
+	// PATCHES.md P6, r13: upstream e066296 pauses a campaign on its unsubscribe rate. A sequence pauses at a campaign's
+	// levels, so the readers who leave from its emails count for it: by the link, where upstream credits the latest
+	// campaign (or automation email) sent to them, and by the mail app's button, which names the email.
+	test("readers leaving from its emails pause a sequence at a campaign's unsubscribe level, and an older campaign isn't credited", async () => {
+		const user = await customer("seq-unsub-rate");
+		await createSequence(user, { name: "Leaving", slug: "leaving", steps: threeSteps("Leaving", [0, 1]) });
+		const readers = Array.from({ length: 20 }, (_, index) => `reader-${index}@seq-unsub-rate.example.org`);
+		for (const email of readers) await signUp(user, email, { sequence: "leaving" });
+		await runStepJobs();
+		assert.ok(readers.every((email) => emailsTo(email).length === 1));
+		const contacts = await Promise.all(readers.map((email) => contactOf(user, email)));
+		const messageOf = (contact) => m.Message.findOne({ accountId: user.accountId, kind: "sequence", contactId: contact._id }).lean();
+
+		// The first reader also had a campaign, sent before the series' email: the link must not credit it.
+		const Campaign = (await import("../models/Campaign.js")).default;
+		const earlier = new Date(Date.now() - 2 * 3600_000);
+		const { insertedId: campaignId } = await Campaign.collection.insertOne({
+			accountId: user.accountId,
+			newsletterId: contacts[0].newsletterId,
+			subject: "An earlier issue",
+			status: "sent",
+			startedAt: earlier,
+			stats: { sent: 1, unsubscribed: 0 },
+		});
+		const { insertedId: campaignMessageId } = await m.Message.collection.insertOne({
+			_id: m.Message.base.Types.ObjectId.createFromTime(Math.floor(earlier.getTime() / 1000)),
+			accountId: user.accountId,
+			newsletterId: contacts[0].newsletterId,
+			contactId: contacts[0]._id,
+			campaignId,
+			kind: "campaign",
+			status: "sent",
+			email: contacts[0].email,
+			sentAt: earlier,
+		});
+
+		const sequenceOf = () => m.Sequence.findOne({ accountId: user.accountId, slug: "leaving" }).lean();
+		for (const [index, contact] of contacts.entries()) {
+			if (index % 2 === 0) {
+				const token = m.unsubscribe.createUnsubscribeToken({ contactId: contact._id, newsletterId: contact.newsletterId });
+				const response = await m.unsubscribeRoute.POST(new Request(`http://localhost:3000/api/unsubscribe?token=${token}`, { method: "POST" }));
+				assert.equal(response.status, 200);
+				await flushAfter();
+			} else {
+				const message = await messageOf(contact);
+				await m.events.handleEmailEvent({ type: "unsubscribe", accountId: String(user.accountId), messageId: String(message._id), email: contact.email, emails: [contact.email] });
+			}
+			assert.ok((await messageOf(contact)).unsubscribedAt, contact.email);
+			if (index === 18) assert.equal((await sequenceOf()).status, "active", "under the minimum of 20 unsubscribes");
+		}
+		const sequence = await sequenceOf();
+		assert.equal(sequence.stats.unsubscribed, 20);
+		assert.equal(sequence.status, "paused");
+		assert.match(sequence.pauseReason, /^Unsubscribe rate of 100\.00% on this sequence \(limit 2\.00%\)\. Check that these contacts expect your emails before you resume\.$/);
+		assert.equal((await Campaign.findOne({ accountId: user.accountId, _id: campaignId }).lean()).stats.unsubscribed, 0);
+		assert.equal((await m.Message.findOne({ accountId: user.accountId, _id: campaignMessageId }).lean()).unsubscribedAt, undefined);
+
+		// Once per email: a second click on the link counts nothing more.
+		await m.Contact.updateOne({ accountId: user.accountId, _id: contacts[0]._id }, { $set: { status: "active" } });
+		const again = m.unsubscribe.createUnsubscribeToken({ contactId: contacts[0]._id, newsletterId: contacts[0].newsletterId });
+		await m.unsubscribeRoute.POST(new Request(`http://localhost:3000/api/unsubscribe?token=${again}`, { method: "POST" }));
+		await flushAfter();
+		assert.equal((await sequenceOf()).stats.unsubscribed, 20);
+	});
+
 	test("a sequence replaces the welcome email after the confirmation click too", async () => {
 		const user = await customer("seq-confirm", { requireConfirmation: true });
 		await createSequence(user, { name: "Welcome", slug: "welcome", steps: threeSteps("Hello", [0]) });

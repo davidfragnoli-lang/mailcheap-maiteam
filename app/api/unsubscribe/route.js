@@ -5,6 +5,7 @@ import { creditAutomationUnsubscribe } from "@/lib/automations";
 import { UNSUBSCRIBABLE_STATUSES } from "@/lib/contact-status";
 import { connectDb } from "@/lib/db";
 import { recordPendingAction } from "@/lib/maiteam/cutover";
+import { creditSequenceUnsubscribe } from "@/lib/maiteam/sequence-delivery";
 import { cancelEnrollmentsFor } from "@/lib/maiteam/sequence-store";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 import { recheckCampaign } from "@/lib/sending";
@@ -22,6 +23,8 @@ const RATE_LIMIT = { name: "unsubscribe", limit: 60, window: "1 m" };
 // once per email, however many times they come back and leave through it. When an automation's email came after it,
 // that email counts instead. Returns the campaign it counted for.
 async function creditLatestCampaign({ accountId, contactId, newsletterId, at }) {
+	// maiteam (P6): a welcome-series email sent after the campaign counts for its sequence instead.
+	if (await creditSequenceUnsubscribe({ accountId, contactId, newsletterId, at })) return null;
 	if (await creditAutomationUnsubscribe({ accountId, contactId, newsletterId, at })) return null;
 	const campaigns = await Campaign.find({ accountId, newsletterId, startedAt: { $ne: null } })
 		.sort({ startedAt: -1 })

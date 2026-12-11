@@ -38,6 +38,9 @@ const sequenceSchema = new mongoose.Schema(
 			complained: counter,
 			// Refused by Gmail as likely unsolicited (models/Message.js refusedAt), still counted as sent.
 			refused: counter,
+			// Readers who left from one of its emails, by its link or their mail app's button (upstream e066296 pauses a
+			// campaign on its unsubscribe rate, and a sequence pauses at a campaign's levels).
+			unsubscribed: counter,
 			failed: counter,
 		},
 	},
