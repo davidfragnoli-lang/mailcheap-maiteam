@@ -42,9 +42,10 @@ async function customer(email, extra = {}) {
 	return user;
 }
 
-async function signUpOnArchive(user, email) {
-	const result = await runWithRequest({ headers: { "x-forwarded-for": `192.0.2.${++visitor}` } }, () =>
-		m.archive.subscribe(null, form({ newsletter: user.slug, email }))
+// during: wraps the form's own call (not the email it sends afterwards), as for a signup on a later day.
+async function signUpOnArchive(user, email, { during = (run) => run() } = {}) {
+	const result = await during(() =>
+		runWithRequest({ headers: { "x-forwarded-for": `192.0.2.${++visitor}` } }, () => m.archive.subscribe(null, form({ newsletter: user.slug, email })))
 	);
 	await flushAfter();
 	return result;
@@ -142,7 +143,7 @@ describe("the archive form and a contact who left", () => {
 		assert.equal(await issueRecipients(user), 1);
 	});
 
-	test("a dormant contact also confirms by email first, and the lifetime cap of three confirmations holds", async () => {
+	test("a dormant contact also confirms by email first, and the lifetime cap of three confirmations holds", async (t) => {
 		const user = await customer("rejoin-dormant@example.com");
 		assert.deepEqual(await signUpOnArchive(user, "cold@example.org"), { ok: true });
 		const cold = await findContact(user, "cold@example.org");
@@ -155,11 +156,21 @@ describe("the archive form and a contact who left", () => {
 		assert.equal(emailsTo("cold@example.org", before).length, 1);
 
 		// More tries, each after the 24-hour pause between confirmations: the confirmation email's own lifetime cap
-		// applies, so the form can't flood the address.
+		// applies, so the form can't flood the address. Since upstream e589785 every public form also shares a limit of
+		// three signups an address a day (getSignupInboxProblem), which would refuse these tries before the lifetime cap:
+		// each form call runs a day later on the clock. The email it sends goes out at the real time, after it.
+		const daysLater = (days) => async (run) => {
+			t.mock.timers.enable({ apis: ["Date"], now: Date.now() + days * 25 * 60 * 60 * 1000 });
+			try {
+				return await run();
+			} finally {
+				t.mock.timers.reset();
+			}
+		};
 		for (let attempt = 0; attempt < 5; attempt++) {
 			// The driver directly: createdAt is immutable through mongoose.
 			await m.Message.collection.updateMany({ accountId: user.accountId, kind: "confirmation", contactId: cold._id }, { $set: { createdAt: new Date(0) } });
-			await signUpOnArchive(user, "cold@example.org");
+			await signUpOnArchive(user, "cold@example.org", { during: daysLater(attempt + 1) });
 		}
 		assert.equal(emailsTo("cold@example.org", before).length, 3, "three confirmations per contact, then none");
 		assert.equal((await findContact(user, "cold@example.org")).status, "pending");
