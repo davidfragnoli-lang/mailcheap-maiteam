@@ -116,7 +116,7 @@ const setReview = (user, review) =>
 const loadReview = async (user) => (await m.Newsletter.findOne({ accountId: user.accountId, _id: user.newsletterId }).select("+senderReview").lean()).senderReview;
 const loadContact = (user, email) => m.Contact.findOne({ accountId: user.accountId, newsletterId: user.newsletterId, email }).lean();
 const countEmails = (user, kind, email) => m.Message.countDocuments({ accountId: user.accountId, kind, email });
-const emailsTo = (to, since) => platformEmails.slice(since).filter((email) => [email.to].flat().includes(to) && email.subject.startsWith("[mailcheap]"));
+const emailsTo = (to, since) => platformEmails.slice(since).filter((email) => [email.to].flat().includes(to) && email.subject.startsWith("[MailCheap]"));
 const releaseJobs = (user) => published.filter(({ url, body }) => url.endsWith("/api/jobs/release-signups") && body?.newsletterId === user.newsletterId);
 
 // The latest run of the job that sends what waited.
@@ -137,6 +137,7 @@ before(async () => {
 		mcpRoute: await import("../app/mcp/route.js"),
 		holds: await import("../lib/signup-holds.js"),
 		siteExtensions: (await import("@/lib/site-extensions")).siteExtensions,
+		Alert: (await import("../models/Alert.js")).default,
 		Contact: (await import("../models/Contact.js")).default,
 		Message: (await import("../models/Message.js")).default,
 		Newsletter: (await import("../models/Newsletter.js")).default,
@@ -240,7 +241,7 @@ test("while its review can't run yet, signups added through the API wait, and go
 	for (const email of ["api@example.org", "mcp@example.org"]) assert.equal(await countEmails(user, "welcome", email), 1, email);
 });
 
-test("one the review holds keeps its signup emails waiting, and its owner and the admins hear of it", async () => {
+test("one the review holds keeps its signup emails waiting, and its owner hears of it while Needs a look shows it", async () => {
 	m.siteExtensions.reviewerAside = null;
 	standIn(HELD);
 	const user = await customer("held-signups@example.com", { requireConfirmation: true });
@@ -250,12 +251,10 @@ test("one the review holds keeps its signup emails waiting, and its owner and th
 	assert.equal(await countEmails(user, "confirmation", "pending@example.org"), 0);
 	assert.equal((await loadReview(user)).status, "review");
 	const [toOwner] = emailsTo("held-signups@example.com", emailsBefore);
-	assert.equal(toOwner?.subject, "[mailcheap] Your newsletter is in review");
+	assert.equal(toOwner?.subject, "[MailCheap] Your newsletter is in review");
 	assert.match(toOwner.text, /contacts added by hand or through the API get theirs once it's approved\./);
-	assert.deepEqual(
-		emailsTo("admin@example.com", emailsBefore).map(({ subject }) => subject),
-		["[mailcheap] Action needed: A newsletter waits for your review"]
-	);
+	assert.deepEqual(emailsTo("admin@example.com", emailsBefore), [], "Needs a look, not an email");
+	assert.equal((await m.Alert.findOne({ accountId: null, key: `sender-review:${user.newsletterId}` }).lean())?.title, "A newsletter waits for your review");
 });
 
 test("what waited goes out within the newsletter's 10-minute cap, and the job comes back for the rest", async () => {
@@ -285,7 +284,7 @@ test("confirmation emails stop for the day at the plan's cap: past it, new signu
 	);
 	assert.equal((await loadContact(user, "pending3@example.org")).status, "pending", "they still join");
 	const [notice] = emailsTo("capped-confirmations@example.com", emailsBefore);
-	assert.equal(notice?.subject, "[mailcheap] Confirmation emails capped for today");
+	assert.equal(notice?.subject, "[MailCheap] Confirmation emails capped for today");
 	assert.match(notice.text, /Until tomorrow, new signups join without one, and signing up again then sends it\./);
 });
 

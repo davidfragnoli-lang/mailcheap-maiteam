@@ -39,15 +39,19 @@ export default function WebsitePage() {
 				{isCloud() && " It stays online while your account has a plan."}
 			</p>
 			<p>
-				Its description, social links, author bio and photo are in the{" "}
-				<LinkApp href="/newsletters/website">Website section</LinkApp> of the{" "}
-				<Link href={getHelpHref("newsletters", "website")}>newsletter&apos;s settings</Link>, where you can also turn it off. Search
-				engines get a sitemap of your issues, and each page has its own picture for when it&apos;s shared.
+				On the <LinkApp href="/newsletters/website">Website page</LinkApp> of your newsletter&apos;s settings, turn it on or off
+				{hasOwnHost && ", put it on your own domain"} and add analytics. Its{" "}
+				<LinkApp href="/newsletters/website/editor">Edit website</LinkApp> button opens the editor, where you write what readers
+				read there beside a live preview of its home page: the publication&apos;s description, its social links and the{" "}
+				<a href="#texts">signup texts</a>. Exit brings you back. An author&apos;s bio, photo and their own social links are under
+				Author on the <LinkApp href="/newsletters/sender">Sender page</LinkApp>. Search engines get a sitemap of your issues, and
+				each page has its own picture for when it&apos;s shared.
 			</p>
 			<p>
-				Its fonts, colors and shapes are your newsletter&apos;s theme, as in your emails. Readers get its light or dark colors, the
-				ones their device uses, and switch between System, Light and Dark at the bottom of every page, unless you give everyone
-				one mode with the theme&apos;s appearance.{isCloud() && " The bottom of every page also has a small Made with mailcheap link."}{" "}
+				Its fonts, colors and shapes are your newsletter&apos;s theme, as in your emails, on the{" "}
+				<LinkApp href="/newsletters/design">Design page</LinkApp>. Readers get its light or dark colors, the ones their device uses,
+				and switch between System, Light and Dark at the bottom of every page, unless you give everyone one mode with the
+				theme&apos;s appearance.{isCloud() && " The bottom of every page also has a small Made with MailCheap link."}{" "}
 				<Link href={getHelpHref("design", "dark-mode")}>Design and themes</Link>
 			</p>
 
@@ -65,13 +69,12 @@ export default function WebsitePage() {
 						{isCloud() && " It needs a plan."}
 					</p>
 					<p>
-						In the <LinkApp href="/newsletters/website">Website section</LinkApp> of the newsletter&apos;s settings, type the subdomain
-						under Your own domain and click Add domain. The card then lists the DNS records to add where your domain is managed (your
-						registrar or DNS provider):
+						On the <LinkApp href="/newsletters/website">Website page</LinkApp>, type the subdomain under Your own domain and click
+						Add domain. The card then lists the DNS records to add where your domain is managed (your registrar or DNS provider):
 					</p>
 					<ol>
 						<li>
-							<strong>Points to mailcheap</strong>: a CNAME record that sends your subdomain&apos;s visitors to mailcheap.
+							<strong>Points to MailCheap</strong>: a CNAME record that sends your subdomain&apos;s visitors to MailCheap.
 						</li>
 						<li>
 							<strong>Proves it&apos;s yours</strong>: a TXT record only your account gets, so nobody else can claim your subdomain, even
@@ -79,7 +82,7 @@ export default function WebsitePage() {
 						</li>
 						{isCloud() && (
 							<li>
-								<strong>Vercel&apos;s check</strong>: only when your domain is already used with Vercel, where mailcheap runs. It asks for
+								<strong>Vercel&apos;s check</strong>: only when your domain is already used with Vercel, where MailCheap runs. It asks for
 								one more TXT record.
 							</li>
 						)}
@@ -99,7 +102,7 @@ export default function WebsitePage() {
 					<p>
 						Keep the CNAME record: without it, your website and the links in your emails stop working, and the card says so. A newsletter
 						has one domain at a time. Removing it puts your website and the links in your next emails back where they were. Links in
-						emails you already sent keep working as long as the subdomain points at mailcheap.
+						emails you already sent keep working as long as the subdomain points at MailCheap.
 					</p>
 				</>
 			)}
@@ -107,7 +110,7 @@ export default function WebsitePage() {
 			<h2 id="analytics">Analytics</h2>
 			<p>
 				Your website can load Google Analytics, Google Tag Manager and the Meta pixel: paste their IDs in the Analytics card of the{" "}
-				<LinkApp href="/newsletters/website">Website section</LinkApp>, and each signup on your website reaches them as an event.{" "}
+				<LinkApp href="/newsletters/website">Website page</LinkApp>, and each signup on your website reaches them as an event.{" "}
 				<Link href={getHelpHref("website-analytics")}>Website analytics</Link>
 			</p>
 
@@ -120,7 +123,7 @@ export default function WebsitePage() {
 			<p>
 				The page, its card on your website and its link previews, on X, LinkedIn or in a message, show the issue&apos;s subject,
 				its preview text and its first picture. In the send step&apos;s On your website card, pick another of its pictures, upload
-				one, or use the card mailcheap draws with the title, and give the page a title and a description of its own: a subject
+				one, or use the card MailCheap draws with the title, and give the page a title and a description of its own: a subject
 				written for the inbox can have a title written for the web. Left empty, they stay the subject and the preview text. When
 				several issues start with the same picture, like a banner, their cards on your website show the drawn card instead, unless
 				you pick that picture for them.
@@ -210,9 +213,10 @@ export default function WebsitePage() {
 
 			<h2 id="texts">Signup texts</h2>
 			<p>
-				What readers read as they sign up is yours to write, in your words and your readers&apos; language: in the Signup texts card
-				of the <LinkApp href="/newsletters/website">Website section</LinkApp>. They show on your website and on every signup form on
-				your own site.
+				What readers read as they sign up is yours to write, in your words and your readers&apos; language, in the website&apos;s{" "}
+				<LinkApp href="/newsletters/website/editor">editor</LinkApp>. Its preview shows each one where readers see it: editing the
+				texts after signing up or before they confirm shows the form as it turns out. They show on your website and on every signup
+				form on your own site.
 			</p>
 			<ul>
 				<li>
@@ -237,11 +241,11 @@ export default function WebsitePage() {
 			</ul>
 			<FigureHelp
 				src="/help/website/texts.webp"
-				alt="The Signup texts card on the Website page, its fields written in Spanish: the subscribe button, the reader count with {readers}, the line under the form, and the texts after signing up and before confirming."
+				alt="The website editor with its texts written in Spanish: the fields for the line under the form and the texts after signing up and before confirming, beside the preview of the home page showing the confirmation notice in Spanish."
 				caption="Signup texts in your readers' language"
 			/>
 			<p>
-				An empty field keeps mailcheap&apos;s text, which it shows in grey. The confirmation and welcome emails are yours to write
+				An empty field keeps MailCheap&apos;s text, which it shows in grey. The confirmation and welcome emails are yours to write
 				too, in <LinkApp href="/newsletters/signups">Confirm signups</LinkApp> and{" "}
 				<LinkApp href="/newsletters/welcome">Welcome email</LinkApp>. AI assistants and the API set the texts with update_newsletter.
 			</p>
@@ -263,7 +267,7 @@ export default function WebsitePage() {
 			<ul>
 				<li>
 					<strong>AI agent</strong>: a prompt for the AI agent that builds your site, like Cursor, Claude Code, Codex or Lovable. It
-					tells your agent what mailcheap is and gives it the script and the HTML form, with when each fits, so it picks the one
+					tells your agent what MailCheap is and gives it the script and the HTML form, with when each fits, so it picks the one
 					that fits your site and adds the form there. Once it&apos;s done, it reminds you of what&apos;s left: turning the form on,
 					if it&apos;s off, and listing your site under Your sites.
 				</li>
@@ -348,7 +352,8 @@ export default function WebsitePage() {
 			<p>
 				So that a script can&apos;t sign up strangers, the form has a field only bots fill in, waits a moment after the page loads
 				{hasBotCheck && ", checks that a real browser sent the script form"}, signs up one address each time it loads and takes{" "}
-				{perIp.limit} signups per visitor every 10 minutes and {perEmail.limit} per address a day, whichever newsletters ask. Past{" "}
+				{perIp.limit} signups per visitor every 10 minutes. One inbox can sign up {perEmail.limit} times in 24 hours across all
+				newsletter websites and embedded forms, including signups with different aliases for that inbox. Past{" "}
 				{formatNumber(perNewsletter.limit * getSignupScale(null))} signups in 10 minutes
 				{isCloud() && (
 					<>

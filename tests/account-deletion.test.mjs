@@ -21,7 +21,7 @@ const S3 = {
 	IMAGES_CDN_URL: "https://cdn.example.com",
 	IMAGES_CLOUDFRONT_DISTRIBUTION_ID: "E2TESTDISTRIBUTION",
 };
-const DELETION_SUBJECT = /^(\d{6}) is your code to delete your mailcheap account$/;
+const DELETION_SUBJECT = /^(\d{6}) is your code to delete your MailCheap account$/;
 const BLOCKED = { error: "Your account can't be deleted yet. This page says what to do first." };
 const WRONG_CODE = { error: "This code is wrong or expired" };
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -459,10 +459,10 @@ describe("the purge", () => {
 		assert.ok(retry.notBefore * 1000 > Date.now() + DAY_MS - 60_000, "tomorrow");
 		assert.equal(await m.Upload.countDocuments({ accountId: user.accountId }), 1, "kept, so the next try deletes the file");
 		assert.equal((await countData(user)).user, 0, "the rest went ahead");
-		assert.ok(
-			platformEmails.some(({ to, subject }) => to.includes("admin@example.com") && subject === "[mailcheap] Action needed: Account purge postponed"),
-			"the admins hear of it"
-		);
+		const postponed = await m.Alert.findOne({ accountId: null, key: `purge-postponed:${user.accountId}` }).lean();
+		assert.ok(postponed, "the admins see it on the admin page");
+		assert.equal(postponed.occurrences.at(-1).emailed, false, "a postponed purge stays off email");
+		assert.ok(!platformEmails.some(({ to, subject }) => to.includes("admin@example.com") && subject === "[MailCheap] Action needed: Account purge postponed"));
 
 		refusedDeletes.clear();
 		assert.deepEqual(await runPurgeJob(retry.body), { purged: true });
@@ -481,10 +481,10 @@ describe("the purge", () => {
 		assert.ok(failed.postponed.includes(path));
 		const retry = findPurgeJob(user);
 		assert.ok(retry.notBefore * 1000 > Date.now() + DAY_MS - 60_000, "tomorrow");
-		assert.ok(
-			platformEmails.some(({ to, text }) => to.includes("admin@example.com") && text.includes(`CloudFront didn't invalidate ${path}`)),
-			"the admins hear of it"
-		);
+		const postponed = await m.Alert.findOne({ accountId: null, key: `purge-postponed:${user.accountId}` }).lean();
+		assert.ok(postponed?.occurrences.some(({ detail }) => detail.includes(`CloudFront didn't invalidate ${path}`)), "the admins see it on the admin page");
+		assert.equal(postponed.occurrences.at(-1).emailed, false, "a postponed purge stays off email");
+		assert.ok(!platformEmails.some(({ to, text }) => to.includes("admin@example.com") && text.includes(`CloudFront didn't invalidate ${path}`)));
 		assert.equal(await m.Upload.countDocuments({ accountId: user.accountId }), 1);
 
 		refusedDistributions.clear();

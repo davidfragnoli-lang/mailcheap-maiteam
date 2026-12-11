@@ -45,10 +45,12 @@ export default function WritingPage() {
 
 			<h2 id="author">The author</h2>
 			<p>
-				Author, under the preview text, says who wrote the issue: their name, their email and, if you like, their picture. Readers see
-				&ldquo;By&rdquo; and their name, after their picture when they have one, at the top of the email and under the title of the
-				issue&apos;s page on your <Link href={getHelpHref("website", "issue-pages")}>website</Link>. Replies to the issue go to their
-				email, which never shows on the issue or its page.
+				Author, under the preview text, says who wrote the issue: their name, their email and, if you like, their picture, a bio and
+				their own social links. Readers see &ldquo;By&rdquo; and their name, after their picture when they have one, at the top of the
+				email and under the title of the issue&apos;s page on your{" "}
+				<Link href={getHelpHref("website", "issue-pages")}>website</Link>. Replies to the issue go to their email, which never shows
+				on the issue or its page. Their bio and social links show on their author page; the publication&apos;s social links stay on
+				the <LinkApp href="/newsletters/website">Website page</LinkApp>.
 			</p>
 			<p>
 				An issue needs an author before it goes out: the{" "}
@@ -104,7 +106,7 @@ export default function WritingPage() {
 			</ul>
 			<FigureHelp
 				src="/help/writing/slash-menu.webp"
-				alt="The slash menu under a paragraph: text, three headings, bullets, numbers, a quote, a divider, an image, a video, a button, a box and HTML, then a section and the contact fields, with Add a field."
+				alt="The slash menu under a paragraph, five blocks a row: text, three headings and a quote, then bullets, numbers, a divider, an image and a video, then a button, a box and HTML, and under them a section and the contact fields, with Add a field."
 				caption="The slash menu"
 			/>
 
@@ -135,7 +137,7 @@ export default function WritingPage() {
 				Type <kbd>/</kbd> and pick Video, paste a YouTube or Vimeo link and press <kbd>Enter</kbd>: the video&apos;s picture comes in
 				with a play button on it, the way inboxes show videos, and its title as its alt text. Readers click it to watch the video on
 				YouTube or Vimeo, in your emails and on your website, and the click counts in the issue&apos;s report like any link. The video
-				needs to be public or unlisted. Click the video to select it, and <kbd>Backspace</kbd> deletes it.
+				needs to be public or unlisted. Point at it or click it for Change link and Delete; its size stays the one emails use.
 			</p>
 			<FigureHelp
 				src="/help/writing/video.webp"
@@ -429,7 +431,8 @@ export default function WritingPage() {
 				Your team&apos;s addresses, yours and those of the people who joined the newsletter&apos;s{" "}
 				<Link href={getHelpHref("team")}>team</Link>, get tests whenever you want. Members send tests to them, and admins to anyone
 				else too, up to {formatNumber(OUTSIDE_TEST_ADDRESSES_PER_DAY * getSignupScale(null))} addresses outside the team a day
-				{isCloud() && " on Starter, more on bigger plans"}, each getting {TESTS_PER_OUTSIDE_ADDRESS_PER_DAY} a day at most. An address
+				{isCloud() && " on Starter, more on bigger plans"}, each getting {TESTS_PER_OUTSIDE_ADDRESS_PER_DAY} a day at most.
+				Campaign, welcome and automation tests share that limit over the last 24 hours. An address
 				that unsubscribed from your newsletter, bounced or complained doesn&apos;t get tests. The review step reminds you when you
 				haven&apos;t sent one.{" "}
 				<Link href={getHelpHref("deliverability", "inbox")}>Reaching the inbox</Link>

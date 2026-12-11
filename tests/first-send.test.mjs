@@ -235,7 +235,7 @@ describe("first sends in steps", () => {
 		);
 		assert.equal((await m.Account.findById(user.accountId).lean()).status, "active", "30 bounces don't block");
 		const emails = platformEmails.slice(emailsBefore);
-		assert.deepEqual(emails.map(({ to, subject }) => [to, subject]), [[["warm-list@example.com"], "[mailcheap] Campaign paused"]]);
+		assert.deepEqual(emails.map(({ to, subject }) => [to, subject]), [[["warm-list@example.com"], "[MailCheap] Campaign paused"]]);
 		assert.equal(await count(user, "held"), 2000);
 
 		assert.deepEqual(await as(user, () => m.campaigns.resumeCampaign(user.campaignId)), { ok: true });
@@ -337,7 +337,7 @@ describe("first sends in steps", () => {
 		skipPublished();
 	});
 
-	test("a step waits for nearly all its results, or half of them an hour later, and the admins hear of a provider that's late", async () => {
+	test("a step waits for nearly all its results, or half of them an hour later, and the admin page shows a provider that's late", async () => {
 		const start = async (email) => {
 			const user = await setup(email, { neverMailed: 1500 });
 			await as(user, () => m.campaigns.sendCampaign(user.campaignId, {}));
@@ -359,10 +359,9 @@ describe("first sends in steps", () => {
 		await deliver(late, { count: 400 });
 		await anHourLater(late);
 		assert.equal((await runCheck(late)).waiting, true, "an hour later, under half: the provider is late");
-		assert.ok(
-			platformEmails.slice(emailsBefore).some(({ subject }) => subject === "[mailcheap] Action needed: A first send waits for its results"),
-			"the admins hear of it"
-		);
+		const waits = await m.Alert.findOne({ accountId: null, key: `first-send-waiting:${late.campaignId}` }).lean();
+		assert.equal(waits?.title, "A first send waits for its results", "the admin page shows it");
+		assert.ok(!platformEmails.slice(emailsBefore).some(({ subject }) => subject.endsWith("A first send waits for its results")), "the support agent takes it first");
 		assert.equal(await count(late, "held"), 500);
 		await deliver(late, { bounced: 60, count: 200 });
 		assert.equal((await runCheck(late)).blocked, true, "judged on what came back once half of it did");
@@ -492,7 +491,7 @@ describe("first sends in steps", () => {
 		skipPublished();
 	});
 
-	test("a mailbox provider refusing mailcheap's sending servers again and again tells the admins, and counts against no one", async () => {
+	test("a mailbox provider refusing MailCheap's sending servers again and again tells the admins, and counts against no one", async () => {
 		const user = await setup("refused-servers@example.com", { neverMailed: 200, domain: "mail.ru" });
 		await as(user, () => m.campaigns.sendCampaign(user.campaignId, {}));
 		await runJobs();
