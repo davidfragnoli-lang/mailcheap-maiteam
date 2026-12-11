@@ -164,6 +164,8 @@ Two upstream commits: `e066296` ("Sync from mailcheap-cloud 56d9a7c", 158 files)
 - **P3c** `update_campaign` unsets both P3c's `look` and upstream's `exceptSegmentIds`.
 - **P8d** the cutover hold still uses upstream's block, which still stops every email and signup. A blocked owner may now remove or unsubscribe contacts on the new server. That only matters during another cutover: the catch-up keeps a new-side unsubscribe (compare-and-swap merge), but a contact deleted on the new side during the hold comes back if the old server changed it after the dump, since the catch-up copies every document changed since then. Not tested; no cutover is planned.
 
+**Equivalence** (`tests/runners/maiteam-look-equivalence.mjs`, now `--base e589785`): the 59 non-default looks still render the old fork's bytes, the default look is upstream's email apart from the ink fill on a marked button (5/5), and without a look upstream's presets render upstream e589785's bytes (6/6); no fixture changed. **gitleaks:** no new fingerprint.
+
 **Data:** new optional fields (`Account.health.unsubscribeRate`, `Account.newAccountRefund.pendingAt`/`approvedAt`/… in place of `requestedAt`, `Account.testRecipientRevision`/`testRecipientReservations`, `Campaign.exceptSegmentIds`, `Author.bio`/`socialLinks`, `PostmasterConnection` read days, `Sequence.stats.unsubscribed`) and one new collection, `signupinboxlimits` (TTL on `expiresAt`). Upstream copies a newsletter's old author bio and photo onto its default author once, when that author has none, as it reads it. No migration.
 
 ## Known gaps against the old fork (P3, P3c)

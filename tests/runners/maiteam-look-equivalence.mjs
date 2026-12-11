@@ -4,7 +4,7 @@
 //   node tests/runners/maiteam-look-equivalence.mjs [--old-repo <path>] [--write-fixture]
 //
 // It extracts the old fork's renderer (lib/ at 7bdd14c, from --old-repo, default ../mailcheap-brand-correction) and
-// upstream's lib/ at the upstream commit this pin is merged with (--base, default 8eaae67) into a temporary directory
+// upstream's lib/ at the upstream commit this pin is merged with (--base, default e589785) into a temporary directory
 // with this checkout's node_modules linked, renders every case of tests/helpers/maiteam-look-cases.mjs through them and
 // through the port, and prints a JSON report:
 //   - every look but the default one: the old fork's bytes, apart from P24's Outlook.com dark hooks (withOutlookLabel);
@@ -31,7 +31,7 @@ const FIXTURE = join(ROOT, "tests/fixtures/maiteam-look-equivalence.json");
 const args = process.argv.slice(2);
 const oldRepo = resolve(ROOT, args.includes("--old-repo") ? args[args.indexOf("--old-repo") + 1] : "../mailcheap-brand-correction");
 const shouldWriteFixture = args.includes("--write-fixture");
-const BASE_COMMIT = args.includes("--base") ? args[args.indexOf("--base") + 1] : "8eaae67";
+const BASE_COMMIT = args.includes("--base") ? args[args.indexOf("--base") + 1] : "e589785";
 // The default look's one change to upstream's email: a marked button gets the ink fill.
 const withUpstreamButtons = (html) => html.replace(/<a class="button" style="[^"]*" href="([^"]*)">([^<]*)<\/a>/g, '<a href="$1" data-button>$2</a>');
 // P24 (QI-29155): the one departure from the old fork's bytes, in Outlook.com's dark hooks only. Outlook draws its own
