@@ -92,6 +92,12 @@ messageSchema.index(
 	{ enrollmentId: 1, stepPosition: 1 },
 	{ unique: true, partialFilterExpression: { kind: "sequence" } }
 );
+// maiteam (P6): a sequence's emails its readers left from, which make its unsubscribe count
+// (lib/maiteam/sequence-delivery.js): few emails have one.
+messageSchema.index(
+	{ sequenceId: 1, unsubscribedAt: 1 },
+	{ partialFilterExpression: { kind: "sequence", unsubscribedAt: { $type: "date" } } }
+);
 messageSchema.index({ providerMessageId: 1 }, { sparse: true });
 // A contact's emails, newest first (lib/contact-emails.js), and the checks on its welcome and confirmation emails.
 messageSchema.index({ contactId: 1, _id: -1 });
