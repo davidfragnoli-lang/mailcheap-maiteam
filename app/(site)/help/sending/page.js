@@ -298,7 +298,7 @@ export default function SendingPage() {
 					</p>
 					<p>
 						If we can&apos;t take your newsletter on board, its issues stay unsent. While your account is new, before your second issue
-						and before your plan renews, a person at MailCheap reviews whether to cancel your plan and refund your payment in full,
+						and before your plan renews, a person at mailcheap reviews whether to cancel your plan and refund your payment in full,
 						unless another of your newsletters was approved. Chat with us anytime.{" "}
 						<Link href={getHelpHref("plans", "first-payment")}>Your first payment</Link>
 					</p>

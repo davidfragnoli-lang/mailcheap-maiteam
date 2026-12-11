@@ -232,10 +232,10 @@ describe("per-account events", () => {
 		assert.ok(Math.abs(account.health.unsubscribeRate - 25 / 1001) < 1e-9);
 		const emails = platformEmails.slice(before.emails);
 		assert.deepEqual(emails.filter(({ to }) => to.includes("leaving@example.com")).map(({ subject }) => subject).sort(), [
-			"[MailCheap] Campaign paused",
-			"[MailCheap] Unsubscribes are high",
+			"[mailcheap] Campaign paused",
+			"[mailcheap] Unsubscribes are high",
 		]);
-		const warning = emails.find(({ subject }) => subject === "[MailCheap] Unsubscribes are high");
+		const warning = emails.find(({ subject }) => subject === "[mailcheap] Unsubscribes are high");
 		assert.match(warning.text, /Unsubscribe rate of 2\.50% over the last 7 days \(limit 2\.00%\)\. Nothing is paused: check that your contacts expect your emails\./);
 		assert.equal(emails.some(({ to }) => to.includes("admin@example.com")), false, "only on the admin page");
 		assert.equal(telegramMessages.length, before.telegram);

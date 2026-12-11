@@ -117,7 +117,7 @@ export default function DeliverabilityPage() {
 					invoices and canceling. If it&apos;s still blocked {BLOCKED_PLAN_DAYS} days later, your plan ends: your newsletters,
 					contacts and campaigns are kept, and you can pick a plan again once it&apos;s unblocked. A new account, blocked before its
 					second issue and before its plan renews, may have its plan canceled and its payment refunded in full once a person at
-					MailCheap decides.{" "}
+					mailcheap decides.{" "}
 					<Link href={getHelpHref("plans", "first-payment")}>Your first payment</Link>
 				</p>
 			)}

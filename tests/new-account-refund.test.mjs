@@ -121,7 +121,7 @@ function paid(user, { renewals = 0, amount = 1900 } = {}) {
 
 const requestsTo = (method, path) => stripe.requests.filter((request) => request.method === method && request.path === path);
 const loadAccount = (user) => m.Account.findById(user.accountId).lean();
-const emailsTo = (since, email) => platformEmails.slice(since).filter(({ to, subject }) => [to].flat().includes(email) && subject.startsWith("[MailCheap]"));
+const emailsTo = (since, email) => platformEmails.slice(since).filter(({ to, subject }) => [to].flat().includes(email) && subject.startsWith("[mailcheap]"));
 
 async function customer(email) {
 	const user = await signIn(email);
@@ -182,7 +182,7 @@ describe("picking a plan", () => {
 	});
 });
 
-describe("a new account MailCheap can't take on board", () => {
+describe("a new account mailcheap can't take on board", () => {
 	test("blocked before its second issue and its plan's renewal: a refund waits for Marc, billing is paused, and approving cancels and refunds once", async () => {
 		const user = await customer("refund-block@example.com");
 		await addSentIssue(user);
@@ -199,7 +199,7 @@ describe("a new account MailCheap can't take on board", () => {
 		assert.equal(pending.subscriptionStatus, "active");
 		const [email] = emailsTo(since, user.email);
 		assert.doesNotMatch(email.text ?? email.html, /refunded your payment in full/);
-		assert.match(email.text ?? email.html, /person at MailCheap is reviewing your account/);
+		assert.match(email.text ?? email.html, /person at mailcheap is reviewing your account/);
 		assert.ok(await m.Alert.exists({ key: `refund-decision:${user.accountId}` }), "Marc is told");
 
 		assert.deepEqual(await as(admin, () => m.admin.approveRefundAction(String(user.accountId))), { ok: true, refunded: true });
@@ -238,7 +238,7 @@ describe("a new account MailCheap can't take on board", () => {
 		const [email] = emailsTo(since, user.email);
 		assert.match(email.subject, /Your newsletter can't send for now|We can't take your newsletter on board/);
 		assert.doesNotMatch(email.text ?? email.html, /refunded your payment in full/);
-		assert.match(email.text ?? email.html, /person at MailCheap is reviewing your account|We don.t send cold emails/);
+		assert.match(email.text ?? email.html, /person at mailcheap is reviewing your account|We don.t send cold emails/);
 
 		assert.deepEqual(await as(admin, () => m.admin.approveRefundAction(String(user.accountId))), { ok: true, refunded: true });
 		assert.equal(requestsTo("POST", "/v1/refunds").length, 1);

@@ -58,7 +58,7 @@ export default function PlansPage() {
 				<LinkApp href="/">overview</LinkApp>.{" "}
 				<Link href={getHelpHref("sending", "newsletter-review")}>Your newsletter&apos;s review</Link> If we can&apos;t take your
 				newsletter on board, or your account is blocked, while it&apos;s new, before your second issue goes out and before your plan
-				renews, a person at MailCheap reviews it: they may cancel your plan and refund your payment in full, back on your card within
+				renews, a person at mailcheap reviews it: they may cancel your plan and refund your payment in full, back on your card within
 				5 to 10 business days. Chat with us anytime meanwhile. Later, a block pauses your plan&apos;s billing instead, as below.
 			</p>
 
